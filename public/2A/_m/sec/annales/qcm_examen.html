@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEC : QCM en conditions d'examen</title>
+<!-- Questions : QCM SEPC du 15/12/2020 (corrigé officiel) et partie QCM de mai 2014 (réponses déduites, voir fiche_qcm_et_cours.md). -->
+<style>
+  :root { --bleu: #2b5797; --vert: #1e7d3a; --rouge: #b3261e; --gris: #6b7280; --fond: #f5f7fb; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--fond); color: #1a1a1a; line-height: 1.45; }
+  main { max-width: 860px; margin: 0 auto; padding: 18px 16px 80px; }
+  h1 { font-size: 1.5rem; margin: 10px 0 6px; }
+  h2 { font-size: 1.15rem; margin: 22px 0 8px; }
+  .muted { color: var(--gris); }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; background: var(--bleu); color: #fff; }
+  button.secondaire { background: #e3e8f2; color: #1a1a1a; }
+  button.danger { background: var(--rouge); }
+  button:hover { filter: brightness(1.08); }
+  .carte[id] { scroll-margin-top: 110px; }
+  .carte { background: #fff; border: 1px solid #dde3ee; border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .choix-mode { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .choix-mode .carte { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+  .choix-mode .carte p { margin: 0; flex: 1; }
+  @media (max-width: 760px) { .choix-mode { grid-template-columns: 1fr; } }
+  ul.regles { margin: 6px 0; padding-left: 20px; }
+  table.hist { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  table.hist td, table.hist th { border-bottom: 1px solid #e5e9f0; padding: 5px 6px; text-align: left; }
+
+  .barre { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #dde3ee; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+  .barre-int { max-width: 860px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
+  .chrono { font-variant-numeric: tabular-nums; font-size: 1.35rem; font-weight: 700; min-width: 92px; }
+  .chrono.alerte { color: var(--rouge); }
+  .progres { flex: 1; color: var(--gris); }
+  .pastilles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .pastilles a { display: inline-block; width: 24px; height: 22px; line-height: 22px; text-align: center; font-size: .75rem; border-radius: 5px; background: #e3e8f2; color: #1a1a1a; text-decoration: none; }
+  .pastilles a.fait { background: var(--bleu); color: #fff; }
+  .pastilles a.ok { background: var(--vert); color: #fff; }
+  .pastilles a.ko { background: var(--rouge); color: #fff; }
+
+  .q-tete { display: flex; justify-content: space-between; gap: 10px; font-weight: 600; }
+  .q-pts { color: var(--gris); font-weight: 400; white-space: nowrap; font-size: .9rem; }
+  .q-texte { margin: 6px 0 8px; }
+  .q-multi { font-size: .85rem; color: var(--bleu); margin-bottom: 4px; }
+  pre { background: #f4f6fa; border-left: 3px solid var(--bleu); padding: 8px 10px; overflow-x: auto; font-size: .84rem; line-height: 1.35; margin: 6px 0 10px; }
+  code { font-family: Menlo, Consolas, monospace; font-size: .9em; background: #eef1f7; padding: 0 3px; border-radius: 3px; }
+  pre code { background: none; padding: 0; }
+  label.opt { display: flex; gap: 8px; align-items: flex-start; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+  label.opt:hover { background: #f1f4fa; }
+  label.opt input { margin-top: 4px; }
+  .corrige label.opt { cursor: default; }
+  .corrige label.opt:hover { background: none; }
+  label.opt.juste { background: #e6f4ea; }
+  label.opt.faux-coche { background: #fbe9e7; }
+  .marque { font-size: .8rem; font-weight: 700; margin-left: auto; padding-left: 8px; white-space: nowrap; }
+  .marque.v { color: var(--vert); } .marque.r { color: var(--rouge); }
+  .carte.ok { border-left: 5px solid var(--vert); }
+  .carte.ko { border-left: 5px solid var(--rouge); }
+  .pourquoi { margin-top: 8px; padding: 8px 10px; background: #f7f9fd; border-radius: 6px; font-size: .93rem; }
+  .source { font-size: .8rem; color: var(--gris); margin-top: 6px; }
+  .resultat { text-align: center; }
+  .resultat .note { font-size: 2.6rem; font-weight: 800; margin: 4px 0; }
+  .bandeau { background: #fdecea; color: var(--rouge); border-radius: 8px; padding: 8px 12px; margin: 10px 0; font-weight: 600; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+  .interrupteur { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; white-space: nowrap; user-select: none; }
+  .interrupteur input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .glissiere { width: 44px; height: 24px; background: #c9d1df; border-radius: 12px; position: relative; transition: background .2s; flex: none; }
+  .glissiere::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+  .interrupteur input:checked + .glissiere { background: var(--vert); }
+  .interrupteur input:checked + .glissiere::after { left: 23px; }
+  .interrupteur input:focus-visible + .glissiere { outline: 2px solid var(--bleu); outline-offset: 2px; }
+  h2.theme { color: var(--bleu); margin: 26px 0 4px; }
+  #apprendre .pourquoi, #apprendre .source { display: none; }
+  #apprendre.revele .pourquoi, #apprendre.revele .source { display: block; }
+  .cache { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="barre" class="barre cache">
+  <div class="barre-int">
+    <div id="chrono" class="chrono">60:00</div>
+    <div class="progres">
+      <div id="progres-txt"></div>
+      <div id="pastilles" class="pastilles"></div>
+    </div>
+    <button id="btn-rendre" class="danger">Rendre la copie</button>
+    <label id="interrupteur" class="interrupteur cache" title="Cocher toutes les bonnes réponses">
+      <input type="checkbox" id="voir-rep"><span class="glissiere"></span><span>Réponses</span>
+    </label>
+    <button id="btn-quitter" class="secondaire cache">Accueil</button>
+  </div>
+</div>
+
+<main>
+  <!-- ACCUEIL -->
+  <section id="accueil">
+    <h1>SEC : QCM en conditions d'examen</h1>
+    <p class="muted">Les questions viennent des vrais sujets : le QCM d'1 h du 15/12/2020 et la partie QCM de mai 2014.</p>
+
+    <div id="reprise" class="carte cache">
+      <b>Une copie est en cours.</b> <span id="reprise-txt"></span>
+      <div class="actions" style="justify-content:flex-start">
+        <button id="btn-reprendre">Reprendre</button>
+        <button id="btn-abandonner" class="secondaire">Abandonner</button>
+      </div>
+    </div>
+
+    <div class="choix-mode">
+      <div class="carte">
+        <b>1. Apprendre les réponses</b>
+        <p>Les 37 questions classées par thème, sans chrono. L'interrupteur « Réponses », en haut à droite, coche toutes les bonnes réponses et affiche le pourquoi.</p>
+        <button id="btn-apprendre">Apprendre</button>
+      </div>
+      <div class="carte">
+        <b>2. Sujet type</b>
+        <p>20 questions en 1 h. Les questions de code à 2 points et les deux questions <code>fork</code> sont toujours dedans ; le reste est tiré au hasard.</p>
+        <button data-mode="type">Commencer (1 h)</button>
+      </div>
+      <div class="carte">
+        <b>3. Toutes les questions</b>
+        <p>Les 35 questions en 1 h 30. Pour faire le tour complet.</p>
+        <button data-mode="tout">Commencer (1 h 30)</button>
+      </div>
+    </div>
+
+    <div class="carte">
+      <b>Règles</b>
+      <ul class="regles">
+        <li>Pas de correction avant la fin : tu vois tout en rendant la copie.</li>
+        <li>À 0:00, la copie est rendue automatiquement.</li>
+        <li>Une question à plusieurs réponses n'est juste que si toutes les cases sont bonnes.</li>
+        <li>Pas de point négatif. 1 point par question, 2 pour les grosses questions de code. Note ramenée sur 20.</li>
+        <li>Si tu recharges la page, ta copie et le chrono sont gardés.</li>
+      </ul>
+    </div>
+
+    <div id="historique" class="cache">
+      <h2>Tes copies précédentes</h2>
+      <table class="hist"><thead><tr><th>Date</th><th>Sujet</th><th>Note</th><th>Justes</th><th>Temps</th></tr></thead><tbody id="hist-corps"></tbody></table>
+    </div>
+  </section>
+
+  <!-- APPRENDRE -->
+  <section id="apprendre" class="cache">
+    <div class="carte">
+      <b>Apprendre les réponses</b>
+      <p class="muted" style="margin:4px 0 0">Interrupteur « Réponses » activé : les bonnes réponses sont cochées, avec le pourquoi. Désactivé : réponds toi-même, puis réactive-le pour vérifier (tes erreurs apparaissent en rouge).</p>
+    </div>
+    <div id="liste-apprendre"></div>
+    <div class="actions"><button id="btn-vers-qcm">Je connais : passer au sujet type</button></div>
+  </section>
+
+  <!-- EXAMEN / CORRECTION -->
+  <section id="examen" class="cache">
+    <div id="tete-resultat" class="cache"></div>
+    <div id="questions"></div>
+    <div id="pied-examen" class="actions">
+      <button id="btn-rendre-bas" class="danger">Rendre la copie</button>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+/* ---------- Banque de questions ----------
+   src : sujet d'origine ; pts : points ; multi : plusieurs réponses ;
+   fixe : ne pas mélanger les choix ; groupe : une seule variante tirée par copie. */
+const BANQUE = [
+  // ===== QCM du 15/12/2020 (corrigé officiel) =====
+  { id: "vproc", src: "QCM 2020", pts: 1, fixe: true,
+    q: "Chaque processus a son propre espace de mémoire virtuelle (un espace différent par processus) ?",
+    opts: [["vrai", 1], ["faux", 0]],
+    why: "Chaque processus a son espace virtuel et sa table des pages. Ce sont les threads d'un même processus qui partagent le leur." },
+  { id: "vthr", src: "QCM 2020", pts: 1, fixe: true,
+    q: "Chaque thread a son propre espace de mémoire virtuelle (un espace différent par thread d'un processus) ?",
+    opts: [["vrai", 0], ["faux", 1]],
+    why: "Les threads d'un processus partagent le même espace virtuel. Chaque thread a seulement sa pile et ses registres." },
+  { id: "tproc", src: "QCM 2020", pts: 1, fixe: true,
+    q: "Chaque processus a sa propre table des pages (une table différente par processus) ?",
+    opts: [["vrai", 1], ["faux", 0]],
+    why: "1 espace virtuel par processus = 1 table des pages par processus." },
+  { id: "tthr", src: "QCM 2020", pts: 1, fixe: true,
+    q: "Chaque thread a sa propre table des pages (une table différente par thread d'un processus) ?",
+    opts: [["vrai", 0], ["faux", 1]],
+    why: "Les threads partagent l'espace virtuel du processus, donc sa table des pages." },
+
+  { id: "pipe", src: "QCM 2020", pts: 1,
+    q: "Étant donné le code suivant, quelle affirmation est vraie ?",
+    code: String.raw`#include <sys/wait.h>
+#include <unistd.h>
+#include <stdio.h>
+int main() {
+    int res;
+    char *arg1[] = {"ls", "-R", 0};
+    char *arg2[] = {"egrep", "\.c$", 0};
+    int tuyau[2];
+    res = fork();
+    int status;
+    printf("START!!!!\n");
+    if (res == 0) {
+        pipe(tuyau);
+        if ((res = fork()) == 0) {
+            dup2(tuyau[0], 0);
+            close(tuyau[1]); close(tuyau[0]);
+            execvp(arg2[0], arg2);
+        }
+        dup2(tuyau[1], 1);
+        close(tuyau[0]); close(tuyau[1]);
+        execvp(arg1[0], arg1);
+    }
+    printf("DONE!!!!!\n");
+    waitpid(res, &status, 0);
+}`,
+    opts: [
+      ["« START!!!! » sera affiché deux fois", 1],
+      ["Pendant son exécution, le processus en crée trois supplémentaires : 1 au premier fork, puis chacun en crée 1 autre au deuxième fork", 0],
+      ["L'entrée du tuyau ({{tuyau[1]}}) est connectée à l'entrée standard de egrep", 0],
+      ["« DONE!!!!! » sera toujours affiché après le résultat de la commande", 0],
+      ["« START!!!! » sera affiché une seule fois", 0]],
+    why: "Le printf de START est après le 1er fork : le père et le fils l'affichent. Il n'y a que 2 processus créés (le 2e fork est seulement dans le fils). {{tuyau[1]}} devient la sortie de ls, pas l'entrée de egrep. Le père affiche DONE avant d'attendre, donc DONE peut sortir avant le résultat." },
+
+  { id: "running", src: "QCM 2020", pts: 1,
+    q: "Combien peut-il y avoir au maximum de processus normaux qui peuvent passer dans l'état « Running » (élu) s'il n'y a aucun processus « Ready » (prêt) ?",
+    opts: [["1", 0], ["1 par périphérique", 0], ["1 par cœur (physique ou virtuel) de la machine", 0], ["0", 1], ["2", 0],
+      ["1 par banc mémoire (RAM), à cause de l'effet NUMA", 0], ["toutes les autres réponses sont fausses", 0]],
+    why: "On ne devient Élu que depuis l'état Prêt. Aucun Prêt → personne ne peut passer Élu. « 1 par cœur » est le piège : c'est le maximum d'Élus en général." },
+
+  { id: "pt", src: "QCM 2020", pts: 1,
+    q: "Sur un x86-64, la table des pages (Page Table) ?",
+    opts: [
+      ["est une structure de données, stockée en RAM, lue à chaque instruction par le traitant « Page Fault » du système d'exploitation", 0],
+      ["est une structure de données, stockée dans les registres du CPU, lue par la MMU", 0],
+      ["est une structure de données, stockée en RAM, lue par la MMU", 1]],
+    why: "La table des pages est en RAM (un registre, cr3, donne seulement son adresse). C'est la MMU, du matériel, qui la lit. Le traitant de défaut de page n'intervient qu'en cas de défaut." },
+
+  { id: "sem", src: "QCM 2020", pts: 2,
+    q: "La fonction {{serveur}} est exécutée par un thread et la fonction {{client_call}} est appelée simultanément par deux autres threads. Qu'affiche l'application sur sa sortie standard ?",
+    code: String.raw`sem_t server_access;  // sémaphore initialisé à 1
+sem_t server_req;     // sémaphore initialisé à 0
+sem_t acksem;
+#define P(x) sem_wait(x)
+#define V(x) sem_post(x)
+
+void client_call() {
+    P(&server_access);
+    sem_init(&acksem, 0, 0);   // sémaphore ré-initialisé à 0
+    printf("0");
+    V(&server_req);
+    printf("1");
+    P(&acksem);
+    printf("2");
+    V(&server_access);
+    fflush(stdout);
+}
+
+void *serveur(void *arg) {
+    while (1) {
+        P(&server_req);
+        printf("3");
+        V(&acksem);
+    }
+}`,
+    opts: [
+      ["un quadruplet choisi parmi 0132 ou 0312, puis un quadruplet choisi parmi 0132 ou 0312", 1],
+      ["toujours deux fois 0132", 0], ["toujours deux fois 0312", 0], ["toujours deux fois 0123", 0], ["toujours deux fois 3012", 0],
+      ["un quadruplet choisi parmi 0123 ou 3012 ; un quadruplet choisi parmi 0123 ou 3012", 0],
+      ["toutes les autres réponses sont fausses", 0]],
+    why: "server_access (à 1) fait passer les clients un par un → deux quadruplets. 0 est toujours en premier. Après V(server_req), le client affiche 1 et le serveur affiche 3, dans n'importe quel ordre. 2 attend P(acksem), donc il vient après 3. D'où 0132 ou 0312." },
+
+  { id: "ro", src: "QCM 2020", pts: 1,
+    q: "Deux threads d'un même processus NE PEUVENT PAS communiquer en écrivant dans une zone…",
+    opts: [
+      ["située dans la pile d'un des threads, même en faisant attention à la durée de cette allocation et de son utilisation", 0],
+      ["située dans le tas du processus, obtenue par malloc", 0],
+      ["située dans une zone en lecture seule, comme la zone RO-DATA ou celle du texte (code) du processus", 1],
+      ["située dans une zone obtenue avec shm_open puis mmap", 0]],
+    why: "On ne peut pas écrire dans une zone en lecture seule. Tout le reste est dans l'espace virtuel commun aux threads, y compris la pile d'un autre thread (si elle existe encore)." },
+
+  { id: "forkif1", groupe: "forkif", src: "QCM 2020", pts: 1,
+    q: "En Unix, l'exécution du code suivant ?",
+    code: String.raw`#include <stdio.h>
+#include <sys/types.h>
+#include <unistd.h>
+int main() {
+    for (int i = 0; i < 2; i++) {
+        if (fork() == 0) {
+            execlp("echo", "echo", "Hi !", (char *) NULL);
+            printf("Hi !\n");
+        }
+    }
+}`,
+    opts: "FORK", bon: 'affiche 2 fois « Hi ! »',
+    why: "Le père fait 2 tours et crée 2 fils. Chaque fils fait exec : echo affiche « Hi ! ». Le printf après execlp n'est jamais exécuté, car exec remplace le programme. Total : 2." },
+  { id: "forkif2", groupe: "forkif", src: "QCM 2020", pts: 1,
+    q: "En Unix, l'exécution du code suivant ?",
+    code: String.raw`#include <stdio.h>
+#include <sys/types.h>
+#include <unistd.h>
+int main() {
+    for (int i = 0; i < 2; i++) {
+        if (fork() == 0) {
+            printf("Hi !\n");
+            execlp("echo", "echo", "Hi !", (char *) NULL);
+        }
+    }
+}`,
+    opts: "FORK", bon: 'affiche 4 fois « Hi ! »',
+    why: "Le père crée 2 fils. Chaque fils affiche « Hi ! » avec printf, puis echo l'affiche encore. 2 × 2 = 4." },
+  { id: "forknoif1", groupe: "forknoif", src: "QCM 2020", pts: 1,
+    q: "En Unix, l'exécution du code suivant ?",
+    code: String.raw`#include <stdio.h>
+#include <sys/types.h>
+#include <unistd.h>
+int main() {
+    for (int i = 0; i < 2; i++) {
+        fork();
+        execlp("echo", "echo", "Hi !", (char *) NULL);
+        printf("Hi !\n");
+    }
+}`,
+    opts: "FORK", bon: 'affiche 2 fois « Hi ! »',
+    why: "Tour 0 : fork → 2 processus. Les deux font exec tout de suite, et echo affiche « Hi ! » 2 fois. Exec remplace le programme : il n'y a pas de tour 1 et le printf n'est jamais exécuté." },
+  { id: "forknoif2", groupe: "forknoif", src: "QCM 2020", pts: 1,
+    q: "En Unix, l'exécution du code suivant ?",
+    code: String.raw`#include <stdio.h>
+#include <sys/types.h>
+#include <unistd.h>
+int main() {
+    for (int i = 0; i < 2; i++) {
+        fork();
+        printf("Hi !\n");
+        execlp("echo", "echo", "Hi !", (char *) NULL);
+    }
+}`,
+    opts: "FORK", bon: 'affiche 4 fois « Hi ! »',
+    why: "Tour 0 : fork → 2 processus. Chacun affiche avec printf puis avec echo, soit 2 × 2 = 4. Exec remplace le programme : il n'y a pas de tour 1." },
+
+  { id: "ctx", src: "QCM 2020", pts: 1,
+    q: "Que faut-il faire lors d'un changement de processus (context switch) ?",
+    opts: [
+      ["vider le cache de la MMU, c'est-à-dire la TLB (Translation Lookaside Buffer)", 1],
+      ["arrêter l'exécution du processeur jusqu'à la prochaine interruption d'horloge", 0],
+      ["vider les caches de données", 0], ["vider les caches d'instructions", 0],
+      ["interrompre toutes les opérations en cours des périphériques DMA", 0],
+      ["toutes les autres réponses sont fausses", 0]],
+    why: "La TLB garde les traductions du processus précédent, fausses pour le suivant. Les caches travaillent en adresses physiques : pas besoin de les vider. Entre deux threads du même processus, il n'y a rien à vider." },
+
+  { id: "inode", src: "QCM 2020", pts: 1,
+    q: "Un inode est une structure de données du système de fichiers…",
+    opts: [
+      ["calculée à chaque boot et maintenue en RAM ; donnant la liste des blocs d'un fichier", 0],
+      ["stockée sur le support pérenne (disque, SSD, bande…) ; donnant la liste des blocs d'un fichier", 1],
+      ["calculée à chaque boot et maintenue en RAM ; contenant la liste des fichiers d'un répertoire", 0],
+      ["stockée sur le support pérenne (disque, SSD, bande…) ; contenant la liste des fichiers d'un répertoire", 0]],
+    why: "L'inode est sur le disque et décrit un fichier : taille, droits, dates, liste des blocs. Le nom du fichier est dans le répertoire, pas dans l'inode." },
+
+  { id: "lifo", src: "QCM 2020", pts: 2,
+    q: "Les deux fonctions suivantes utilisent un moniteur pour synchroniser plusieurs threads. Que se passe-t-il ?",
+    code: String.raw`#include <pthread.h>
+int tab[20] = {};
+int nb = 0;
+pthread_mutex_t m;
+pthread_cond_t cvide, cplein;
+
+void A(int val) {
+    pthread_mutex_lock(&m);
+    while (nb == 20)
+        pthread_cond_wait(&cplein, &m);
+    tab[nb++] = val;
+    pthread_cond_signal(&cvide);
+    pthread_mutex_unlock(&m);
+}
+
+int B() {
+    pthread_mutex_lock(&m);
+    while (nb == 0)
+        pthread_cond_wait(&cvide, &m);
+    int val = tab[--nb];
+    pthread_cond_signal(&cplein);
+    pthread_mutex_unlock(&m);
+    return val;
+}`,
+    opts: [
+      ["les valeurs déposées sont lues dans un ordre FIFO (file). Plusieurs threads peuvent lire ou écrire une valeur dans le tableau à la fois", 0],
+      ["les valeurs déposées sont lues dans un ordre FIFO (file). Un seul thread lit ou écrit une valeur dans le tableau à la fois", 0],
+      ["les valeurs déposées sont lues dans un ordre LIFO (pile). Plusieurs threads peuvent lire ou écrire une valeur dans le tableau à la fois", 0],
+      ["les valeurs déposées sont lues dans un ordre LIFO (pile). Un seul thread lit ou écrit une valeur dans le tableau à la fois", 1],
+      ["toutes les autres réponses sont fausses", 0]],
+    why: "A empile ({{tab[nb++]}}) et B dépile ({{tab[--nb]}}) : le dernier déposé est le premier lu → LIFO. Tout se fait en tenant le mutex m → un seul thread à la fois." },
+
+  { id: "sys", src: "QCM 2020", pts: 1,
+    q: "Un appel système (syscall) est ?",
+    opts: [
+      ["un code qui déclenche un changement de mode (du mode utilisateur vers le mode superviseur) en utilisant une exception, utilisé par les programmes utilisateurs pour demander au système de faire quelque chose", 1],
+      ["une séquence de code qui déclenche un changement de mode (du mode superviseur vers le mode utilisateur) en utilisant une exception, utilisée par le système pour demander quelque chose aux programmes utilisateurs", 0],
+      ["un matériel gérant la traduction de la mémoire virtuelle", 0],
+      ["un matériel arbitrant l'accès au bus entre le processeur et les périphériques", 0],
+      ["un matériel utilisé par les périphériques pour demander quelque chose au système sans interrompre les programmes utilisateurs", 0],
+      ["un matériel utilisé par les périphériques pour demander quelque chose au système en interrompant les programmes utilisateurs", 0],
+      ["un matériel transférant les données entre un périphérique et la RAM", 0],
+      ["toutes les autres réponses sont fausses", 0]],
+    why: "Le programme demande un service à l'OS : il passe de utilisateur → superviseur par une exception (trap). Les autres choix décrivent la MMU, l'arbitre de bus, les interruptions et le DMA." },
+
+  { id: "oscomp", src: "QCM 2020", pts: 1,
+    q: "Un système d'exploitation est composé de ?",
+    opts: [
+      ["composants logiciels interconnectés par leur API", 1],
+      ["composants logiciels auto-modifiant leurs codes pour échanger leurs données", 0],
+      ["variables globales stockant les informations et manipulées par une unique fonction, le point d'entrée (le « main » de l'OS)", 0],
+      ["un navigateur web, un système de fenêtrage et un lecteur vidéo, entre autres", 0]],
+    why: "L'OS est fait de composants (ordonnanceur, mémoire, fichiers, pilotes…) qui communiquent par leurs API." },
+
+  { id: "b20", src: "QCM 2020", pts: 2,
+    q: "La fonction suivante utilise un moniteur pour synchroniser plusieurs threads. Comment passent-ils ?",
+    code: String.raw`#include <pthread.h>
+#include <stdint.h>
+int64_t tour = 0;
+int nb = 0;
+pthread_mutex_t m;
+pthread_cond_t c;
+
+void b20() {
+    pthread_mutex_lock(&m);
+    int64_t montour = tour;
+    nb++;
+    while (nb < 20 && montour == tour) {
+        pthread_cond_wait(&c, &m);
+        if (montour == tour) {
+            nb = 0;
+            tour++;
+        }
+    }
+    if (nb == 20) {
+        pthread_cond_broadcast(&c);
+    }
+    pthread_mutex_unlock(&m);
+}`,
+    opts: [
+      ["les threads passent par groupes d'au moins 20", 1],
+      ["les threads passent par groupes d'exactement 20", 0],
+      ["les threads passent par groupes d'exactement 20, dans un ordre variable", 0],
+      ["les threads passent dans un ordre strictement FIFO (file) par groupes d'exactement 20", 0],
+      ["les threads passent dans un ordre strictement LIFO (pile) par groupes d'exactement 20", 0],
+      ["les threads passent par groupes de strictement moins de 20", 0]],
+    why: "Le 20e thread fait broadcast mais ne remet pas nb à 0 : c'est le 1er réveillé qui le fait. Entre-temps, un nouvel arrivant voit nb = 21, ne rentre pas dans le while et passe sans attendre. Les groupes font donc au moins 20." },
+
+  { id: "osmulti", src: "QCM 2020", pts: 1, multi: true,
+    q: "Un système d'exploitation est ? (plusieurs réponses possibles)",
+    opts: [
+      ["une couche d'abstraction du matériel : processus, fichier, mémoire virtuelle", 1],
+      ["un arbitre gérant le partage du matériel par les processus, comme le temps processeur", 1],
+      ["un programme s'exécutant uniquement lorsqu'un programme utilisateur fait un appel système", 0],
+      ["un navigateur web, un système de fenêtrage et un lecteur vidéo, entre autres", 0]],
+    why: "L'OS abstrait le matériel ET arbitre son partage. (Le sujet ne montre que les 2 bons choix ; les 2 faux viennent d'autres questions du même QCM.)" },
+
+  { id: "mmu", src: "QCM 2020", pts: 1,
+    q: "Sur un x86-64, la MMU (Memory Management Unit) et la TLB (Translation Lookaside Buffer) ?",
+    opts: [
+      ["sont des composants logiciels du système d'exploitation", 0],
+      ["sont des composants matériels du processeur", 1],
+      ["sont des structures de données creuses stockées en RAM", 0],
+      ["sont des structures de données creuses stockées dans les registres du processeur", 0]],
+    why: "MMU et TLB sont du matériel, dans le processeur. La structure de données en RAM, c'est la table des pages." },
+
+  { id: "blocs", src: "QCM 2020", pts: 1,
+    q: "Pourquoi les systèmes de fichiers manipulent-ils des blocs (de quelques Ko à quelques Mo) plutôt que des octets ?",
+    opts: [
+      ["Le processeur ne sait manipuler que des blocs pour ses entrées-sorties", 0],
+      ["Les données à lire sont toujours des blocs", 0],
+      ["Pour des raisons de performance", 1],
+      ["Les données à écrire sont toujours des blocs", 0],
+      ["La mémoire physique (RAM) ne sait manipuler que des blocs", 0]],
+    why: "Lire ou écrire un bloc coûte presque autant qu'un octet. On transfère donc par blocs." },
+
+  { id: "toto", src: "QCM 2020", pts: 1,
+    q: "Le code ci-dessous compile et s'exécute correctement dans un terminal. Que fait-il ?",
+    code: String.raw`#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+int main(void) {
+    FILE *f = fopen("toto.txt", "w");
+    int nf = fileno(f);
+    int res = dup2(nf, STDERR_FILENO);
+    fclose(f);
+    if (res == -1) { perror("dup2:"); exit(-1); }
+    printf("42\n");
+    fprintf(stderr, "43\n");
+    return 0;
+}`,
+    opts: [
+      ["Il écrit 42 dans le fichier toto.txt et 43 dans le terminal", 0],
+      ["Il écrit 42 puis 43 dans le fichier toto.txt", 0],
+      ["Il écrit 43 dans le fichier toto.txt et 42 dans le terminal", 1],
+      ["Il écrit 42 puis 43 dans le terminal", 0],
+      ["toutes les autres réponses sont fausses", 0]],
+    why: "dup2 fait pointer le descripteur 2 (stderr) vers toto.txt. fclose ferme nf, mais le 2 reste ouvert sur le fichier. stdout (42) n'a pas bougé." },
+
+  { id: "wait", src: "QCM 2020", pts: 1,
+    q: "Après un fork réussi, le processus père exécute la fonction wait :",
+    opts: [
+      ["Le processus père se bloque en attente de la terminaison du processus fils", 1],
+      ["Le processus père se bloque en attente de l'appel de execvp (ou d'un autre exec) par le fils", 0],
+      ["Le processus fils se bloque en attente de la terminaison du processus père", 0],
+      ["Le processus père envoie un signal SIGCHLD au fils", 0],
+      ["Le processus père se termine", 0],
+      ["Le processus père envoie un signal SIGSTOP au fils, qui le suspend jusqu'à un futur SIGCONT", 0],
+      ["Le processus père et le processus fils s'exécutent de manière concurrente", 0],
+      ["toutes les autres réponses sont fausses", 0]],
+    why: "wait bloque le père jusqu'à la fin d'un fils (et récupère son code de retour, ce qui évite le zombie)." },
+
+  { id: "os1", src: "QCM 2020", pts: 1,
+    q: "Un système d'exploitation est ? (une seule meilleure réponse)",
+    opts: [
+      ["un programme s'exécutant en réponse à différentes interruptions et exceptions : périphériques et appels système", 1],
+      ["un programme s'exécutant en permanence pour pouvoir orchestrer les différents périphériques", 0],
+      ["un programme s'exécutant uniquement lorsqu'un périphérique lève une exception", 0],
+      ["un programme s'exécutant uniquement lorsqu'un programme utilisateur fait un appel système", 0],
+      ["toutes les autres réponses sont fausses", 0]],
+    why: "L'OS ne tourne pas « en permanence » : il s'exécute quand une interruption (périphérique, horloge) ou une exception (appel système, défaut de page) le réveille. « Uniquement » rend les deux autres faux." },
+
+  { id: "malloc", src: "QCM 2020", pts: 1,
+    q: "Lorsqu'un thread appelle malloc() pour allouer une structure de données de grande taille, sur de nombreuses pages :",
+    opts: [
+      ["les pages correspondantes sont immédiatement physiquement allouées en RAM", 0],
+      ["les pages correspondantes ne sont jamais physiquement allouées en RAM", 0],
+      ["les pages correspondantes ne seront physiquement allouées en RAM que page par page, lors du premier accès à chaque page", 1],
+      ["les pages correspondantes sont toutes, simultanément, physiquement allouées en RAM lors du premier accès à l'une des pages", 0]],
+    why: "Allocation paresseuse : malloc (via mmap) réserve des adresses. Le 1er accès à une page fait un défaut de page, et l'OS lui donne une case à ce moment-là." },
+
+  { id: "arm2", src: "QCM 2020", pts: 1,
+    q: "La table des pages 64 bits de l'ARM Cortex-A peut utiliser des chemins à un seul niveau (codé sur 13 bits) ou à deux niveaux (codés 2 fois sur 13 bits). (2¹³ = 8192.) Les pages ont donc…",
+    opts: [["8192 tailles différentes", 0], ["une seule taille", 0], ["13 × 2 tailles différentes", 0], ["2 × 2 tailles différentes", 0],
+      ["2 tailles différentes", 1], ["13 tailles différentes", 0], ["8192 × 2 tailles différentes", 0]],
+    why: "Une traduction s'arrête soit au 1er niveau (grande page), soit au 2e (petite page). 2 chemins possibles → 2 tailles de pages." },
+
+  { id: "mmap", src: "QCM 2020", pts: 1,
+    q: "Deux processus qui font un mmap sur le même fichier :",
+    opts: [
+      ["utiliseront forcément des adresses virtuelles différentes pour accéder à ce fichier", 0],
+      ["utiliseront forcément les mêmes adresses virtuelles pour accéder à ce fichier", 0],
+      ["pourront lire et écrire simultanément ce fichier", 1]],
+    why: "Chaque processus choisit où projeter le fichier dans son propre espace virtuel : les adresses peuvent être égales ou différentes. Avec MAP_SHARED, les deux voient les mêmes pages." },
+
+  { id: "armv8", src: "QCM 2020", pts: 1,
+    q: "Pagination ARMv8 (64 bits) : les petites pages font 64 Kio. La table des pages a 2 niveaux, chacun indexé sur 13 bits. On peut demander des pages plus grandes directement au premier niveau. Quelle est la taille de ces grandes pages, et combien d'entrées compte chaque niveau ?",
+    opts: [["512 Mio et 8192 entrées", 1], ["512 Mio et 65536 entrées", 0], ["4 Gio et 65536 entrées", 0], ["512 Kio et 8192 entrées", 0],
+      ["1 Gio et 1024 entrées", 0], ["64 Mio et 8192 entrées", 0], ["4 Gio et 1024 entrées", 0], ["512 Kio et 1024 entrées", 0], ["64 Mio et 65536 entrées", 0]],
+    why: "64 Kio = 2¹⁶ : 16 bits de déplacement. Une grande page au 1er niveau couvre aussi les 13 bits du 2e niveau : 16 + 13 = 29 bits → 2²⁹ = 512 Mio. Chaque niveau : 2¹³ = 8192 entrées." },
+
+  // ===== QCM de mai 2014 (pas de corrigé officiel) =====
+  { id: "m14q1", src: "Mai 2014", pts: 1,
+    q: "Un processus est (1 choix possible) :",
+    opts: [["un programme", 0], ["un processeur", 0], ["un programme en exécution", 1], ["la programmation d'une exécution", 0], ["tous les autres choix sont faux", 0]],
+    why: "Un processus = un programme en cours d'exécution, avec son espace virtuel, ses fichiers ouverts et ses threads." },
+  { id: "m14q2", src: "Mai 2014", pts: 1, multi: true, fixe: true,
+    q: "Deux threads d'un même processus (plusieurs choix possibles) :",
+    opts: [["partagent le même espace de mémoire virtuelle", 1], ["partagent les mêmes descripteurs de fichiers", 1], ["partagent la même pile", 0],
+      ["partagent les mêmes variables globales", 1], ["partagent la même table des pages", 1], ["exécutent le même programme", 1], ["tous les autres choix sont faux", 0]],
+    why: "Les threads partagent tout le processus, sauf leur pile et leurs registres." },
+  { id: "m14q3", src: "Mai 2014", pts: 1, multi: true, fixe: true,
+    q: "Après un fork, le processus père et le processus fils (plusieurs choix possibles) :",
+    opts: [["partagent le même espace de mémoire virtuelle", 0], ["partagent les mêmes descripteurs de fichiers", 1], ["partagent la même pile", 0],
+      ["partagent les mêmes variables globales", 0], ["partagent la même table des pages", 0], ["exécutent le même programme", 1], ["tous les autres choix sont faux", 0]],
+    why: "Le fils reçoit une copie de tout : mémoire, pile, globales, table des pages. Ses descripteurs sont copiés aussi, mais ils pointent vers les mêmes fichiers ouverts (même offset), d'où « partagent ». Le père et le fils exécutent le même programme tant que personne ne fait exec." },
+  { id: "m14q4", src: "Mai 2014", pts: 2,
+    q: "Après initialisation des variables, les deux fonctions suivantes sont exécutées simultanément par deux threads d'un même processus (1 seul choix possible) :",
+    code: String.raw`int nb = 0;
+mtx_t m;
+cnd_t c1;
+cnd_t c2;
+
+void A() {                          void B() {
+  while (1) {                         while (1) {
+    mtx_lock(&m);                       mtx_lock(&m);
+    nb++;                               nb++;
+    while (nb % 2)                      while (!(nb % 2))
+      cnd_wait(&c1, &m);                  cnd_wait(&c2, &m);
+    printf("A\n");                      printf("B\n");
+    nb++;                               nb++;
+    cnd_signal(&c2);                    cnd_signal(&c1);
+    mtx_unlock(&m);                     mtx_unlock(&m);
+  }                                   }
+}                                   }`,
+    opts: [["affiche alternativement A et B, en commençant par A", 0], ["affiche alternativement A et B, en commençant par B", 0],
+      ["affiche alternativement deux A puis deux B", 0], ["affiche une séquence de A puis plus rien, ou bien n'affiche rien", 0],
+      ["affiche une séquence de B puis plus rien, ou bien n'affiche rien", 1], ["n'affiche que des A en boucle", 0], ["n'affiche que des B en boucle", 0],
+      ["n'affiche que des A ou que des B, suivant le premier qui a réussi à avoir le verrou", 0], ["n'affiche qu'un seul A", 0], ["n'affiche qu'un seul B", 0],
+      ["affiche une seule fois A puis B", 0], ["affiche une seule fois B puis A", 0], ["tous les autres choix sont faux", 0]],
+    why: "Si A commence : nb = 1, A dort ; B : nb = 2, B dort ; personne ne réveille → rien. Si B commence : nb = 1, B affiche B et remet nb pair. Dès que A entre, nb devient impair et A dort. B rend alors nb pair et dort aussi → une suite de B, puis plus rien." },
+  { id: "m14q5", src: "Mai 2014", pts: 1,
+    q: "La MMU (Memory Management Unit) (1 choix possible) :",
+    opts: [["est un programme du système d'exploitation qui traduit les adresses virtuelles, manipulées par le programme, en adresses physiques manipulées par la mémoire", 0],
+      ["contrôle la température des barrettes de RAM", 0],
+      ["vérifie et corrige les modifications des bits de mémoire par les rayons cosmiques (mémoire ECC)", 0],
+      ["est une partie du processeur qui traduit les adresses virtuelles, manipulées par le programme, en adresses physiques manipulées par la mémoire", 1],
+      ["tous les autres choix sont faux", 0]],
+    why: "La MMU est du matériel (une partie du processeur), pas un programme de l'OS." },
+  { id: "m14q6", src: "Mai 2014", pts: 1,
+    q: "La table des pages (1 choix possible) :",
+    opts: [["est le cache matériel qui stocke les valeurs de la TLB", 0], ["est la structure de données en mémoire stockant les traductions des adresses virtuelles en adresses physiques", 1],
+      ["est un tableau précisant la priorité des processus", 0], ["tous les autres choix sont faux", 0]],
+    why: "La table des pages est en RAM. C'est la TLB qui est un cache matériel (de la table des pages, pas l'inverse)." },
+  { id: "m14q7", src: "Mai 2014", pts: 1,
+    q: "La TLB (Translation Lookaside Buffer), sur x86 (1 seul meilleur choix possible) :",
+    opts: [["est vidée à chaque démarrage du système", 0], ["est vidée à chaque création de processus", 0], ["est vidée à chaque terminaison de processus", 0],
+      ["est vidée à chaque changement de contexte entre processus", 1], ["est vidée à chaque changement de contexte entre threads d'un même processus", 0], ["n'est jamais vidée", 0]],
+    why: "Elle contient les traductions d'un espace virtuel : on la vide quand on change de processus (donc de table des pages). Les threads d'un même processus ont la même table : rien à vider." },
+  { id: "m14q8", src: "Mai 2014", pts: 1,
+    q: "Soit une variable mutex (fonctions lock et unlock) et un sémaphore dont le compteur est initialisé à 1 (fonctions P et V) (1 choix possible) :",
+    opts: [["Ils sont interchangeables", 0], ["Dans les cas simples, on peut émuler le mutex avec le sémaphore", 1], ["Dans les cas simples, on peut émuler le sémaphore avec le mutex", 0],
+      ["On peut toujours émuler le mutex avec le sémaphore", 0], ["On peut toujours émuler le sémaphore avec le mutex", 0], ["tous les autres choix sont faux", 0]],
+    why: "P ; section critique ; V marche comme un mutex dans les cas simples. Pas « toujours » : le mutex a un propriétaire (seul celui qui l'a pris le rend), le sémaphore non. Un mutex ne peut pas émuler un sémaphore : V peut venir d'un autre thread." }
+];
+
+const OPTS_FORK = ['affiche 2 fois « Hi ! »', 'affiche 3 fois « Hi ! »', 'affiche 4 fois « Hi ! »', 'affiche 6 fois « Hi ! »',
+  'affiche 8 fois « Hi ! »', 'affiche 16 fois « Hi ! »', "n'affiche rien", 'toutes les autres réponses sont fausses'];
+for (const it of BANQUE) {
+  if (it.opts === "FORK") it.opts = OPTS_FORK.map(t => [t, t === it.bon ? 1 : 0]);
+}
+const PAR_ID = Object.fromEntries(BANQUE.map(it => [it.id, it]));
+
+/* Une « case » = une question seule, ou un groupe de variantes (une seule tirée). */
+function cases() {
+  const out = [], vus = {};
+  for (const it of BANQUE) {
+    if (!it.groupe) out.push([it.id]);
+    else if (!vus[it.groupe]) { vus[it.groupe] = true; out.push(BANQUE.filter(x => x.groupe === it.groupe).map(x => x.id)); }
+  }
+  return out;
+}
+
+const MODES = { type: { nom: "Sujet type", n: 20, duree: 60 }, tout: { nom: "Toutes les questions", n: Infinity, duree: 90 } };
+const CLE_ETAT = "sec-qcm-etat", CLE_HIST = "sec-qcm-hist";
+
+/* ---------- Utilitaires ---------- */
+function melange(t) { t = t.slice(); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; }
+function hasard(t) { return t[Math.floor(Math.random() * t.length)]; }
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function fmt(s) { return esc(s).replace(/\{\{(.+?)\}\}/g, "<code>$1</code>"); }
+function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function charger(cle) { try { return JSON.parse(localStorage.getItem(cle)); } catch { return null; } }
+function sauver(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); } catch {} }
+const $ = id => document.getElementById(id);
+
+let etat = null, minuteur = null;
+
+/* ---------- Nouveau sujet ---------- */
+function nouveauSujet(mode) {
+  const toutes = cases();
+  const tirees = toutes.map(c => hasard(c));
+  let ids;
+  if (mode === "type") {
+    // Toujours : les questions à 2 points et les deux questions fork.
+    const oblig = tirees.filter(id => PAR_ID[id].pts === 2 || PAR_ID[id].groupe);
+    const reste = melange(tirees.filter(id => !oblig.includes(id)));
+    ids = oblig.concat(reste.slice(0, MODES.type.n - oblig.length));
+  } else ids = tirees;
+  ids = melange(ids);
+  etat = {
+    mode, debut: Date.now(), duree: MODES[mode].duree * 60000, fini: false, auto: false,
+    questions: ids.map(id => { const n = PAR_ID[id].opts.length, ordre = [...Array(n).keys()]; return { id, ordre: PAR_ID[id].fixe ? ordre : melange(ordre) }; }),
+    reponses: {}
+  };
+  sauver(CLE_ETAT, etat);
+  afficherExamen();
+}
+
+/* ---------- Affichage d'une copie ---------- */
+function afficherExamen() {
+  $("accueil").classList.add("cache");
+  $("examen").classList.remove("cache");
+  $("barre").classList.remove("cache");
+  $("tete-resultat").classList.add("cache");
+  $("pied-examen").classList.remove("cache");
+  $("btn-rendre").classList.remove("cache");
+  $("chrono").classList.remove("cache");
+  $("apprendre").classList.add("cache");
+  $("interrupteur").classList.add("cache");
+  $("btn-quitter").classList.add("cache");
+  const zone = $("questions"); zone.innerHTML = "";
+  etat.questions.forEach((qq, k) => zone.appendChild(carteQuestion(qq, k, false)));
+  majPastilles();
+  clearInterval(minuteur);
+  minuteur = setInterval(tic, 500); tic();
+  window.scrollTo(0, 0);
+}
+
+function carteQuestion(qq, k, corrige) {
+  const it = PAR_ID[qq.id];
+  const rep = etat.reponses[qq.id] || [];
+  const carte = document.createElement("div");
+  carte.className = "carte" + (corrige ? (estJuste(qq.id) ? " ok" : " ko") + " corrige" : "");
+  carte.id = "q" + k;
+  let h = `<div class="q-tete"><span>Question ${k + 1}</span><span class="q-pts">${it.pts} pt${it.pts > 1 ? "s" : ""}</span></div>`;
+  h += `<div class="q-texte">${fmt(it.q)}</div>`;
+  if (it.code) h += `<pre><code>${esc(it.code)}</code></pre>`;
+  if (it.multi) h += `<div class="q-multi">Plusieurs réponses possibles</div>`;
+  carte.innerHTML = h;
+  qq.ordre.forEach((io, pos) => {
+    const [texte, bon] = it.opts[io];
+    const lab = document.createElement("label");
+    lab.className = "opt";
+    const inp = document.createElement("input");
+    inp.type = it.multi ? "checkbox" : "radio";
+    inp.name = qq.id; inp.value = io;
+    inp.checked = rep.includes(io);
+    if (corrige) {
+      inp.disabled = true;
+      if (bon) lab.classList.add("juste");
+      if (inp.checked && !bon) lab.classList.add("faux-coche");
+    } else inp.addEventListener("change", () => noter(qq.id, it.multi));
+    const span = document.createElement("span");
+    span.innerHTML = String.fromCharCode(97 + pos) + ". " + fmt(texte);
+    lab.append(inp, span);
+    if (corrige && (bon || inp.checked)) {
+      const m = document.createElement("span");
+      m.className = "marque " + (bon ? "v" : "r");
+      m.textContent = bon ? (inp.checked ? "✓ bonne réponse, cochée" : "bonne réponse") : "✗ cochée à tort";
+      lab.appendChild(m);
+    }
+    carte.appendChild(lab);
+  });
+  if (corrige) {
+    const p = document.createElement("div");
+    p.className = "pourquoi";
+    p.innerHTML = (rep.length ? "" : "<b>Pas de réponse.</b> ") + "<b>Pourquoi :</b> " + fmt(it.why);
+    const s = document.createElement("div");
+    s.className = "source"; s.textContent = texteSource(it);
+    carte.append(p, s);
+  }
+  return carte;
+}
+
+function noter(id, multi) {
+  const coches = [...document.querySelectorAll(`input[name="${id}"]`)].filter(i => i.checked).map(i => +i.value);
+  etat.reponses[id] = coches;
+  if (!coches.length) delete etat.reponses[id];
+  sauver(CLE_ETAT, etat);
+  majPastilles();
+}
+
+function majPastilles() {
+  const n = etat.questions.length, faites = etat.questions.filter(q => etat.reponses[q.id]).length;
+  $("progres-txt").textContent = etat.fini ? "Copie corrigée" : `${faites} / ${n} répondues · ${MODES[etat.mode].nom}`;
+  const p = $("pastilles"); p.innerHTML = "";
+  etat.questions.forEach((qq, k) => {
+    const a = document.createElement("a");
+    a.href = "#q" + k; a.textContent = k + 1;
+    if (etat.fini) a.className = estJuste(qq.id) ? "ok" : "ko";
+    else if (etat.reponses[qq.id]) a.className = "fait";
+    p.appendChild(a);
+  });
+}
+
+function tic() {
+  if (!etat || etat.fini) return;
+  const reste = etat.debut + etat.duree - Date.now();
+  const c = $("chrono");
+  c.textContent = mmss(reste);
+  c.classList.toggle("alerte", reste < 5 * 60000);
+  if (reste <= 0) { etat.auto = true; rendre(); }
+}
+
+/* ---------- Correction ---------- */
+function estJuste(id) {
+  const it = PAR_ID[id], rep = (etat.reponses[id] || []).slice().sort((a, b) => a - b);
+  const bons = it.opts.map((o, i) => o[1] ? i : -1).filter(i => i >= 0);
+  return rep.length === bons.length && rep.every((v, i) => v === bons[i]);
+}
+
+function rendre() {
+  clearInterval(minuteur);
+  etat.fini = true;
+  etat.fin = Math.min(Date.now(), etat.debut + etat.duree);
+  sauver(CLE_ETAT, null);
+  let pts = 0, max = 0, justes = 0;
+  for (const qq of etat.questions) { const it = PAR_ID[qq.id]; max += it.pts; if (estJuste(qq.id)) { pts += it.pts; justes++; } }
+  const note = Math.round(pts / max * 200) / 10;
+  const hist = charger(CLE_HIST) || [];
+  hist.unshift({ date: new Date().toLocaleString("fr-FR"), mode: MODES[etat.mode].nom, note, justes, n: etat.questions.length, temps: mmss(etat.fin - etat.debut) });
+  sauver(CLE_HIST, hist.slice(0, 20));
+
+  $("btn-rendre").classList.add("cache");
+  $("pied-examen").classList.add("cache");
+  $("chrono").textContent = mmss(etat.fin - etat.debut);
+  $("chrono").classList.remove("alerte");
+  const tete = $("tete-resultat");
+  tete.className = "carte resultat";
+  tete.innerHTML =
+    (etat.auto ? `<div class="bandeau">Temps écoulé : copie rendue automatiquement.</div>` : "") +
+    `<div class="muted">${MODES[etat.mode].nom} · temps utilisé ${mmss(etat.fin - etat.debut)}</div>` +
+    `<div class="note">${String(note).replace(".", ",")} / 20</div>` +
+    `<div>${justes} questions justes sur ${etat.questions.length} · ${pts} / ${max} points</div>` +
+    `<label style="display:inline-flex;gap:6px;margin-top:10px;cursor:pointer"><input type="checkbox" id="seul-erreurs"> Ne montrer que mes erreurs</label>` +
+    `<div class="actions"><button id="btn-nouveau">Nouveau sujet</button><button id="btn-accueil" class="secondaire">Accueil</button></div>`;
+  const zone = $("questions"); zone.innerHTML = "";
+  etat.questions.forEach((qq, k) => zone.appendChild(carteQuestion(qq, k, true)));
+  majPastilles();
+  $("seul-erreurs").addEventListener("change", e => {
+    etat.questions.forEach((qq, k) => $("q" + k).classList.toggle("cache", e.target.checked && estJuste(qq.id)));
+  });
+  $("btn-nouveau").addEventListener("click", () => nouveauSujet(etat.mode));
+  $("btn-accueil").addEventListener("click", accueil);
+  window.scrollTo(0, 0);
+}
+
+function demanderRendre() {
+  const n = etat.questions.length, faites = etat.questions.filter(q => etat.reponses[q.id]).length;
+  const msg = faites < n ? `Il te reste ${n - faites} question(s) sans réponse. Rendre la copie quand même ?` : "Rendre la copie ?";
+  if (confirm(msg)) rendre();
+}
+
+/* ---------- Mode apprendre ---------- */
+const THEMES = [
+  ["OS et appels système", ["os1", "osmulti", "oscomp", "sys", "running"]],
+  ["Processus et fichiers ouverts", ["m14q1", "wait", "m14q2", "m14q3", "ro", "forkif1", "forkif2", "forknoif1", "forknoif2", "pipe", "toto"]],
+  ["Synchronisation", ["sem", "lifo", "b20", "m14q4", "m14q8"]],
+  ["Mémoire", ["vproc", "vthr", "tproc", "tthr", "pt", "m14q6", "mmu", "m14q5", "ctx", "m14q7", "malloc", "arm2", "armv8", "mmap"]],
+  ["Systèmes de fichiers", ["inode", "blocs"]]
+];
+const CLE_VOIR = "sec-qcm-voir";
+
+function texteSource(it) {
+  return "Source : " + it.src + (it.src === "Mai 2014" ? " (pas de corrigé officiel : réponse déduite)" : " (corrigé officiel)");
+}
+
+function apprendre() {
+  clearInterval(minuteur);
+  $("accueil").classList.add("cache");
+  $("examen").classList.add("cache");
+  $("apprendre").classList.remove("cache");
+  $("barre").classList.remove("cache");
+  ["chrono", "btn-rendre"].forEach(id => $(id).classList.add("cache"));
+  ["interrupteur", "btn-quitter"].forEach(id => $(id).classList.remove("cache"));
+  const zone = $("liste-apprendre"), past = $("pastilles");
+  zone.innerHTML = ""; past.innerHTML = "";
+  let k = 0;
+  for (const [titre, ids] of THEMES) {
+    const h = document.createElement("h2");
+    h.className = "theme"; h.textContent = titre;
+    zone.appendChild(h);
+    for (const id of ids) {
+      zone.appendChild(carteApprendre(PAR_ID[id], k));
+      const a = document.createElement("a");
+      a.href = "#a" + k; a.textContent = k + 1;
+      past.appendChild(a);
+      k++;
+    }
+  }
+  $("progres-txt").textContent = `Apprendre · ${k} questions`;
+  const voir = charger(CLE_VOIR) !== false;   // activé par défaut
+  $("voir-rep").checked = voir;
+  reveler(voir, false);
+  window.scrollTo(0, 0);
+}
+
+function carteApprendre(it, k) {
+  const carte = document.createElement("div");
+  carte.className = "carte"; carte.id = "a" + k;
+  let h = `<div class="q-tete"><span>Question ${k + 1}</span><span class="q-pts">${it.pts} pt${it.pts > 1 ? "s" : ""}</span></div>`;
+  h += `<div class="q-texte">${fmt(it.q)}</div>`;
+  if (it.code) h += `<pre><code>${esc(it.code)}</code></pre>`;
+  if (it.multi) h += `<div class="q-multi">Plusieurs réponses possibles</div>`;
+  carte.innerHTML = h;
+  it.opts.forEach(([texte, bon], io) => {
+    const lab = document.createElement("label");
+    lab.className = "opt";
+    const inp = document.createElement("input");
+    inp.type = it.multi ? "checkbox" : "radio";
+    inp.name = "a-" + it.id;            // préfixe : pas de mélange avec les cases d'une copie
+    inp.dataset.bon = bon ? "1" : "";
+    const span = document.createElement("span");
+    span.innerHTML = String.fromCharCode(97 + io) + ". " + fmt(texte);
+    const m = document.createElement("span");
+    m.className = "marque";
+    lab.append(inp, span, m);
+    carte.appendChild(lab);
+  });
+  const p = document.createElement("div");
+  p.className = "pourquoi"; p.innerHTML = "<b>Pourquoi :</b> " + fmt(it.why);
+  const s = document.createElement("div");
+  s.className = "source"; s.textContent = texteSource(it);
+  carte.append(p, s);
+  return carte;
+}
+
+/* on = cocher les bonnes réponses ; off = rendre la main (tes choix sont gardés). */
+function reveler(on, garderPlace) {
+  let repere = null, haut = 0;
+  if (garderPlace) {   // garder la question du haut de l'écran au même endroit
+    const barre = $("barre").offsetHeight;
+    repere = [...document.querySelectorAll("#liste-apprendre .carte")].find(c => c.getBoundingClientRect().bottom > barre + 10);
+    if (repere) haut = repere.getBoundingClientRect().top;
+  }
+  $("apprendre").classList.toggle("revele", on);
+  document.querySelectorAll("#liste-apprendre input").forEach(inp => {
+    const lab = inp.parentElement, m = lab.querySelector(".marque"), bon = inp.dataset.bon === "1";
+    if (on) {
+      inp.dataset.moi = inp.checked ? "1" : "";
+      const moi = inp.dataset.moi === "1";
+      inp.checked = bon; inp.disabled = true;
+      lab.classList.toggle("juste", bon);
+      lab.classList.toggle("faux-coche", moi && !bon);
+      m.className = "marque " + (bon ? "v" : "r");
+      m.textContent = bon ? "✓ bonne réponse" : (moi ? "✗ ton choix" : "");
+    } else {
+      inp.checked = inp.dataset.moi === "1"; inp.disabled = false;
+      lab.classList.remove("juste", "faux-coche");
+      m.textContent = "";
+    }
+  });
+  if (repere) window.scrollTo(0, window.scrollY + repere.getBoundingClientRect().top - haut);
+}
+
+/* ---------- Accueil ---------- */
+function accueil() {
+  clearInterval(minuteur);
+  $("barre").classList.add("cache");
+  $("examen").classList.add("cache");
+  $("apprendre").classList.add("cache");
+  $("accueil").classList.remove("cache");
+  const enCours = charger(CLE_ETAT);
+  if (enCours && !enCours.fini && enCours.debut + enCours.duree > Date.now()) {
+    $("reprise").classList.remove("cache");
+    const faites = Object.keys(enCours.reponses).length;
+    $("reprise-txt").textContent = `${MODES[enCours.mode].nom} : ${faites} / ${enCours.questions.length} répondues, il reste ${mmss(enCours.debut + enCours.duree - Date.now())}.`;
+  } else {
+    $("reprise").classList.add("cache");
+    if (enCours) { etat = enCours; afficherExamen(); return; }   // temps écoulé pendant l'absence : tic() rend la copie
+  }
+  const hist = charger(CLE_HIST) || [];
+  $("historique").classList.toggle("cache", !hist.length);
+  $("hist-corps").innerHTML = hist.map(h => `<tr><td>${esc(h.date)}</td><td>${esc(h.mode)}</td><td><b>${String(h.note).replace(".", ",")}</b></td><td>${h.justes} / ${h.n}</td><td>${h.temps}</td></tr>`).join("");
+  window.scrollTo(0, 0);
+}
+
+function commencer(mode) {
+  const enCours = charger(CLE_ETAT);
+  if (enCours && !enCours.fini && !confirm("Une copie est en cours. L'abandonner pour un nouveau sujet ?")) return;
+  nouveauSujet(mode);
+}
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => commencer(b.dataset.mode)));
+$("btn-apprendre").addEventListener("click", apprendre);
+$("btn-vers-qcm").addEventListener("click", () => commencer("type"));
+$("btn-quitter").addEventListener("click", accueil);
+$("voir-rep").addEventListener("change", e => { sauver(CLE_VOIR, e.target.checked); reveler(e.target.checked, true); });
+$("btn-reprendre").addEventListener("click", () => { etat = charger(CLE_ETAT); afficherExamen(); });
+$("btn-abandonner").addEventListener("click", () => { if (confirm("Abandonner la copie en cours ?")) { sauver(CLE_ETAT, null); accueil(); } });
+$("btn-rendre").addEventListener("click", demanderRendre);
+$("btn-rendre-bas").addEventListener("click", demanderRendre);
+
+accueil();
+</script>
+</body>
+</html>

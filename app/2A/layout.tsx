@@ -37,6 +37,9 @@ export default function RevisionLayout({ children }: { children: React.ReactNode
             <Link href={url("/videos")} className="shrink-0 px-2.5 py-1 text-fg-weak hover:text-fg-strong">
               Vidéos
             </Link>
+            <Link href={url("/sec_cours")} className="shrink-0 px-2.5 py-1 text-link hover:text-fg-strong">
+              Cours SEC
+            </Link>
             <Link href={url("/qcm_sec")} className="shrink-0 px-2.5 py-1 text-link hover:text-fg-strong">
               QCM SEC
             </Link>

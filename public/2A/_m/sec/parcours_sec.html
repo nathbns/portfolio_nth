@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEC : tout le cours en une soirée</title>
+<!-- Contenu tiré de sec/fiches_recto (faites à partir des photos du tableau) et des annales (sec/annales). -->
+<style>
+  :root { --bleu: #2b5797; --vert: #1e7d3a; --rouge: #b3261e; --gris: #6b7280; --fond: #f5f7fb; --jaune: #fff6d6; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--fond); color: #1a1a1a; line-height: 1.55; font-size: 17px; }
+  main { max-width: 760px; margin: 0 auto; padding: 18px 16px 90px; }
+  h1 { font-size: 1.6rem; margin: 10px 0 6px; }
+  .muted { color: var(--gris); }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 10px 18px; cursor: pointer; background: var(--bleu); color: #fff; }
+  button.secondaire { background: #e3e8f2; color: #1a1a1a; }
+  button.vert { background: var(--vert); } button.rouge { background: var(--rouge); }
+  button:disabled { opacity: .4; cursor: default; }
+  button:hover:not(:disabled) { filter: brightness(1.08); }
+  .carte { background: #fff; border: 1px solid #dde3ee; border-radius: 12px; padding: 18px 20px; margin: 12px 0; }
+  code { font-family: Menlo, Consolas, monospace; font-size: .86em; background: #eef1f7; padding: 1px 4px; border-radius: 3px; }
+  pre { background: #f4f6fa; border-left: 3px solid var(--bleu); padding: 10px 12px; overflow-x: auto; font-size: .8rem; line-height: 1.4; margin: 10px 0; }
+  pre code { background: none; padding: 0; font-size: 1em; }
+
+  /* Sommaire */
+  .chapitres { list-style: none; padding: 0; margin: 0; }
+  .chapitres li { display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-bottom: 1px solid #eef1f6; cursor: pointer; border-radius: 6px; }
+  .chapitres li:hover { background: #f1f4fa; }
+  .chapitres .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #e3e8f2; font-weight: 700; font-size: .9rem; flex: none; }
+  .chapitres li.fait .num { background: var(--vert); color: #fff; }
+  .chapitres li.encours .num { background: var(--bleu); color: #fff; }
+  .chapitres .titre { flex: 1; }
+  .chapitres .duree { color: var(--gris); font-size: .9rem; white-space: nowrap; }
+  .pause { font-size: .9rem; color: var(--gris); padding: 6px 6px 6px 48px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+  /* Écran */
+  .barre { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #dde3ee; }
+  .barre-int { max-width: 760px; margin: 0 auto; padding: 8px 16px; display: flex; align-items: center; gap: 12px; }
+  .barre .lien { background: none; color: var(--bleu); padding: 6px 4px; }
+  .barre .chap { flex: 1; font-weight: 600; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barre .pos { color: var(--gris); font-size: .9rem; white-space: nowrap; }
+  .jauge { height: 4px; background: #e3e8f2; }
+  .jauge div { height: 4px; background: var(--vert); width: 0; transition: width .3s; }
+  .ecran h2 { margin: 0 0 10px; font-size: 1.3rem; }
+  .annale { display: inline-block; font-size: .78rem; font-weight: 700; color: #8a5a00; background: var(--jaune); border: 1px solid #f0dc9c; border-radius: 20px; padding: 1px 10px; margin-bottom: 8px; }
+  .atoi { margin-top: 16px; border-top: 1px dashed #d5dbe6; padding-top: 14px; }
+  .atoi .lab { font-weight: 700; color: var(--bleu); }
+  .reponse { margin-top: 10px; background: #eef7f0; border-radius: 8px; padding: 10px 12px; }
+  .note-auto { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .note-auto .ok { color: var(--vert); font-weight: 700; } .note-auto .ko { color: var(--rouge); font-weight: 700; }
+  .retiens { background: #eef3fb; border: 1px solid #cfdbf0; }
+  .retiens ul { margin: 6px 0 0; padding-left: 20px; }
+  .retiens li { margin: 6px 0; }
+  .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
+  .aide { text-align: center; color: var(--gris); font-size: .82rem; margin-top: 10px; }
+  .revoir-item { border-bottom: 1px solid #eef1f6; padding: 10px 0; }
+  .revoir-item .q { font-weight: 600; }
+  .cache { display: none !important; }
+</style>
+</head>
+<body>
+
+<div id="barre" class="barre cache">
+  <div class="barre-int">
+    <button class="lien" id="btn-sommaire">← Sommaire</button>
+    <div class="chap" id="b-chap"></div>
+    <div class="pos" id="b-pos"></div>
+  </div>
+  <div class="jauge"><div id="jauge"></div></div>
+</div>
+
+<main>
+  <!-- SOMMAIRE -->
+  <section id="sommaire">
+    <h1>SEC : tout le cours en une soirée</h1>
+    <p class="muted">13 étapes dans l'ordre du cours, environ 2 h. Une notion par écran, puis une question « À toi ». Le badge jaune signale ce qui est déjà tombé en annale.</p>
+    <div class="carte">
+      <ul class="chapitres" id="liste-chap"></ul>
+      <div class="actions">
+        <button id="btn-go">Commencer</button>
+        <button id="btn-revoir" class="secondaire">À revoir (0)</button>
+      </div>
+    </div>
+    <p class="muted" style="font-size:.9rem">Ensuite : le <a href="annales/qcm_examen.html">QCM des annales</a> (mode « Apprendre », puis sujet type en 1 h). Ta progression est gardée dans ce navigateur.</p>
+  </section>
+
+  <!-- ÉCRAN -->
+  <section id="vue-ecran" class="cache">
+    <div id="ecran"></div>
+    <div class="nav">
+      <button id="btn-prec" class="secondaire">← Précédent</button>
+      <button id="btn-suiv">Suivant →</button>
+    </div>
+    <div class="aide">Clavier : → suivant · ← précédent · Espace : voir la réponse</div>
+  </section>
+
+  <!-- À REVOIR -->
+  <section id="vue-revoir" class="cache">
+    <h1>À revoir</h1>
+    <p class="muted">Les questions que tu as marquées « À revoir ». Clique sur une question pour retourner à son écran.</p>
+    <div class="carte" id="liste-revoir"></div>
+    <div class="actions"><button id="btn-retour" class="secondaire">← Sommaire</button></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+/* ===================== LE COURS =====================
+   Chaque chapitre : titre, durée (min), écrans, et « retiens » (fin de chapitre).
+   Chaque écran : t (titre), c (texte HTML), code (brut, échappé à l'affichage),
+   q (question « À toi »), r (réponse HTML), an (annale où c'est tombé). */
+const COURS = [
+{ titre: "L'OS en 5 minutes", duree: 6, ecrans: [
+  { t: "Un OS, c'est quoi ?",
+    c: `Un OS fait deux choses :<ul><li><b>Abstraire</b> le matériel : le processeur devient des <b>processus et threads</b>, la RAM devient de la <b>mémoire virtuelle</b>, le disque devient des <b>fichiers</b>.</li><li><b>Arbitrer</b> le partage : qui a le processeur, quelle page reste en RAM.</li></ul>Image : le régisseur d'un théâtre. Il ne joue pas : il distribue la scène et les lumières.`,
+    q: `Un OS est-il « un programme qui tourne en permanence » ?`,
+    r: `Non. Il s'exécute <b>en réponse aux interruptions et aux exceptions</b> (horloge, périphériques, appels système). Le reste du temps, ce sont les programmes qui tournent.`, an: "QCM 2020" },
+  { t: "Interruption ou exception ?",
+    c: `<b>Interruption</b> = asynchrone, elle vient du dehors : horloge, disque, clavier.<br><b>Exception</b> = synchrone, causée par l'instruction en cours : appel système, défaut de page, division par zéro.`,
+    q: `Un défaut de page, c'est une interruption ou une exception ?`,
+    r: `Une <b>exception</b> : c'est l'instruction en cours qui la provoque (la MMU ne trouve pas la page).` },
+  { t: "L'appel système",
+    c: `Un programme ne parle pas lui-même au disque : il demande à l'OS (<code>read</code>, <code>write</code>, <code>fork</code>…).<br>Coût (cours du 18/11) : opération atomique ≈ <b>10 cycles</b> ; appel à l'OS ≈ <b>10 000 cycles</b>. Exemple du TP Perfsys : lire un fichier float par float fait un appel par float ; par paquets de 1000, c'est 1000 fois moins d'appels (1,68 s → 0,05 s).`,
+    q: `Un appel système fait passer le processeur de quel mode à quel mode, et par quel mécanisme ?`,
+    r: `Du <b>mode utilisateur</b> au <b>mode superviseur</b> (noyau), par une <b>exception</b>. C'est le programme qui demande un service à l'OS. Le piège : le sens inverse.`, an: "QCM 2020" },
+  { t: "Les états d'un thread",
+    code: `        ordonnanceur
+  Prêt ───────────────▶ Élu
+   ▲   ◀─────────────── │
+   │    fin de quantum   │ attend une E/S, un verrou
+   │                     ▼
+   └──── fin d'attente ─ Bloqué`,
+    c: `<b>Jamais Bloqué → Élu</b> directement : on repasse toujours par Prêt. Au plus <b>1 Élu par cœur</b>.`,
+    q: `Aucun thread n'est Prêt. Combien peuvent passer Élu ?`,
+    r: `<b>0</b> : on ne devient Élu que depuis Prêt. Le piège était « 1 par cœur ».`, an: "QCM 2020" }
+ ],
+ retiens: [
+  "OS = abstraction du matériel + arbitre du partage, réveillé par les interruptions et les exceptions.",
+  "Appel système = passage utilisateur → noyau par une exception, ≈ 10 000 cycles.",
+  "Prêt → Élu → Prêt ou Bloqué → Prêt. Jamais Bloqué → Élu."] },
+
+{ titre: "Processus : fork, exec, wait", duree: 12, ecrans: [
+  { t: "Un processus",
+    c: `Un processus = un <b>programme qui s'exécute</b>, isolé dans son <b>propre espace virtuel</b> (donc sa propre table des pages).<br>Il contient : code, données, tas, fichiers ouverts, et un ou plusieurs <b>threads</b>. Chaque thread a sa <b>pile</b> et ses <b>registres</b> ; tout le reste est partagé.`,
+    q: `Chaque thread a-t-il sa propre table des pages ?`,
+    r: `Non : <b>une table par processus</b>. Les threads partagent l'espace virtuel ; chacun n'a que sa pile et ses registres.`, an: "QCM 2020" },
+  { t: "fork : copier",
+    code: `pid_t pid = fork();
+// dans le père : le PID du fils    dans le fils : 0    échec : -1`,
+    c: `fork crée un fils qui est une <b>copie</b> du père : même code, variables copiées, même endroit dans le programme. Dans le code, on les distingue par la <b>valeur de retour</b> (le fils a aussi son propre PID).<br>Sous Linux, la copie est paresseuse : copy-on-write.`,
+    q: `Après un fork, le père modifie une variable globale. Le fils voit-il le changement ?`,
+    r: `Non : la mémoire est <b>copiée</b>. Ce qui reste partagé, ce sont les <b>fichiers ouverts</b> (même offset).`, an: "Mai 2014" },
+  { t: "exec : remplacer",
+    code: `char *argv[] = {"ls", "-l", NULL};
+execvp(argv[0], argv);
+perror("ls");      // seulement si exec a échoué`,
+    c: `exec <b>remplace</b> le programme du processus par un autre. Pas de nouveau processus : même PID, mêmes descripteurs.<br>Si exec réussit, <b>il ne revient jamais</b> : la ligne suivante n'existe plus.`,
+    q: `Boucle de 2 tours : <code>if (fork() == 0) { execlp("echo", "echo", "Hi", NULL); printf("Hi\\n"); }</code>. Combien de « Hi » ?`,
+    r: `<b>2</b> : deux fils, chacun lance echo. Le printf après exec n'est jamais exécuté. Si le printf est <i>avant</i> l'exec : <b>4</b>.`, an: "QCM 2020" },
+  { t: "Pourquoi deux étapes ?",
+    c: `fork puis exec, c'est pour pouvoir <b>préparer le fils entre les deux</b> : rediriger sa sortie vers un fichier, le brancher sur un tube.<br>Windows fait tout en un seul appel : CreateProcess (10 paramètres).`,
+    q: `Quelle est la principale différence entre la création d'un processus sous Unix et sous Windows ?`,
+    r: `Unix : <b>fork</b> copie le processus, puis <b>exec</b> charge le programme (2 appels). Windows : <b>CreateProcess</b> lance directement un programme (1 appel). Au passage : <code>cd</code> est une commande interne, car un chdir dans un fils ne changerait que le fils.`, an: "Mai 2013" },
+  { t: "wait, zombie, orphelin",
+    code: `int st;
+waitpid(pid, &st, 0);                 // bloque jusqu'à la fin du fils
+if (WIFEXITED(st)) code = WEXITSTATUS(st);`,
+    c: `<b>wait</b> bloque le père jusqu'à la <b>fin</b> du fils et récupère son code de retour.<br><b>Zombie</b> : fils terminé mais pas encore attendu (il garde son PID). <b>Orphelin</b> : son père est mort ; init (PID 1) l'adopte.`,
+    q: `Le père fait wait. Qu'attend-il exactement ?`,
+    r: `La <b>terminaison</b> du fils, pas son exec.`, an: "QCM 2020" },
+  { t: "Le cœur d'un shell (TP Ensishell)",
+    code: `pid_t pid = fork();
+if (pid == 0) {                  // fils
+    execvp(cmd[0], cmd);
+    perror(cmd[0]); _exit(1);
+} else if (!bg) {                // père, commande sans &
+    waitpid(pid, &st, 0);
+}`,
+    c: `Avec <code>&</code>, le père n'attend pas. Il ramasse les zombies plus tard avec <code>waitpid(-1, NULL, WNOHANG)</code>.`,
+    q: `On oublie le <code>_exit(1)</code> après un execvp raté. Que se passe-t-il ?`,
+    r: `Le fils continue la boucle du shell : il y a maintenant <b>2 shells</b>.` },
+  { t: "Compter les processus",
+    c: `<code>for (i = 0; i &lt; n; i++) fork();</code> donne <b>2ⁿ</b> processus : chaque processus refait les fork suivants. Avec 3 fork : 8 processus.`,
+    q: `<code>fork(); fork(); printf("x\\n");</code> : combien de x ?`,
+    r: `<b>4</b> : 1 → 2 → 4 processus, et chacun affiche.` }
+ ],
+ retiens: [
+  "fork copie (0 dans le fils), exec remplace et ne revient pas, wait attend la fin du fils.",
+  "Après fork : mémoire copiée, fichiers ouverts partagés (même offset).",
+  "Deux étapes pour pouvoir rediriger entre fork et exec."] },
+
+{ titre: "Threads et concurrence", duree: 10, ecrans: [
+  { t: "Le problème : i++",
+    code: `i++   =   load i → r ;   r = r + 1 ;   store r → i`,
+    c: `Deux threads font <code>i++</code> en même temps. Les deux lisent 5, les deux écrivent 6 : un incrément est perdu.<br>i = 5, deux i++ → <b>6 ou 7</b>.`,
+    q: `Si a et b sont atomiques, <code>a++; b++;</code> devient-il sûr ?`,
+    r: `Non : chaque variable seule est atomique, mais pas le <b>groupe</b> des deux. Il faut une section critique.` },
+  { t: "Section critique",
+    c: `<b>Section critique</b> : le bout de code qui touche des données partagées.<br><b>Exclusion mutuelle</b> : au plus 1 thread à la fois dedans.<br>Deux exigences : la <b>sûreté</b> (rien de mauvais n'arrive) et la <b>vivacité</b> (le bon finit par arriver).`,
+    q: `L'exemple du cours : une centrale nucléaire. Que veulent dire sûreté et vivacité ?`,
+    r: `Sûreté : elle n'explose pas. Vivacité : elle produit de l'électricité.` },
+  { t: "Trois façons de rater",
+    c: `<b>Interblocage</b> : tous attendent, pour toujours.<br><b>Famine</b> : un thread attend sans fin pendant que les autres passent.<br><b>Livelock</b> : tous tournent à 100 % en se cédant la place, personne n'entre.`,
+    q: `Un programme est figé à 0 % CPU. Qu'est-ce que c'est probablement ?`,
+    r: `Un <b>interblocage</b> où tout le monde dort (mutex, condition). Figé à 100 % : attente active (interblocage ou livelock).` },
+  { t: "Le verrou maison ne marche pas",
+    code: `while (occupe) ;    // attendre
+occupe = 1;         // prendre`,
+    c: `Entre le test et la prise, l'autre thread peut passer aussi : les deux entrent.`,
+    q: `Que manque-t-il à ce verrou ?`,
+    r: `<b>Tester et prendre en une seule opération atomique</b> : test-and-set ou compare-and-exchange.` },
+  { t: "Peterson",
+    code: `entrer : D[me] = vrai;  dernier = me;
+         while (D[1-me] && dernier == me) ;    // attente active
+sortir : D[me] = faux;`,
+    c: `Deux threads (me = 0 ou 1). Si les deux veulent entrer, celui qui s'est déclaré <b>dernier</b> attend.<br>Limites : 2 threads, attente active, et des <code>atomic_bool</code> obligatoires.`,
+    q: `Pourquoi Peterson n'a-t-il pas d'interblocage ?`,
+    r: `<code>dernier</code> n'a qu'une valeur : un <b>seul</b> des deux peut attendre.` },
+  { t: "Mutex ou spinlock",
+    code: `mtx_lock(&m);   /* section critique */   mtx_unlock(&m);`,
+    c: `<b>Mutex</b> : celui qui attend <b>dort</b> dans le noyau. <b>Spinlock</b> : il tourne en boucle (attente active).<br>Spinlock seulement si la section critique est très courte et qu'il y a au moins autant de cœurs que de threads.`,
+    q: `Interblocage ou famine : la différence en une phrase ?`,
+    r: `Interblocage : <b>tous</b> sont bloqués. Famine : <b>un</b> est bloqué, les autres avancent.` }
+ ],
+ retiens: [
+  "i++ = 3 instructions : sans protection, des incréments se perdent.",
+  "Section critique + exclusion mutuelle ; sûreté et vivacité.",
+  "Interblocage (tous), famine (un), livelock (tous tournent).",
+  "Un verrou doit tester et prendre en une opération atomique."] },
+
+{ titre: "Moniteurs", duree: 12, ecrans: [
+  { t: "Le moniteur",
+    code: `void f() {
+    mtx_lock(&m);
+    while (!peut_avancer) cnd_wait(&c, &m);
+    /* modifier l'état */
+    cnd_signal(&autre);          // ou cnd_broadcast
+    mtx_unlock(&m);
+}`,
+    c: `Un moniteur = <b>un mutex</b> + des <b>variables de condition</b>. Chaque fonction commence par lock et finit par unlock. Si on ne peut pas avancer, on <b>attend sur une condition</b>.<br>Image : une salle d'attente devant un seul guichet.`,
+    q: `Que fait <code>cnd_wait(&c, &m)</code> ?`,
+    r: `Il <b>relâche m et s'endort</b> d'un seul coup. Au réveil, il <b>reprend m</b> avant de revenir.` },
+  { t: "Pourquoi while et pas if",
+    c: `En POSIX et en C11, le thread réveillé ne repart pas tout de suite : il doit reprendre le mutex. <b>Un autre thread peut passer avant lui</b> et changer l'état. Il existe aussi des réveils parasites.<br>Donc on <b>reteste</b> la condition : <code>while</code>.`,
+    q: `Avec le signal de Hoare (le moniteur « théorique »), quelle différence ?`,
+    r: `Avec Hoare, le réveillé passe <b>tout de suite</b> et la condition est encore vraie. En pratique (POSIX), non : d'où le while.`, an: "Mai 2013" },
+  { t: "signal ou broadcast",
+    c: `<b>signal</b> réveille un thread, <b>broadcast</b> les réveille tous.<br>On utilise broadcast si plusieurs threads peuvent avancer (une barrière), ou si une même condition sert à deux sortes de threads.<br>Une condition <b>n'a pas de mémoire</b> : un signal envoyé quand personne n'attend est perdu. L'état est gardé dans des variables.`,
+    q: `Barrière : 20 threads doivent tous arriver avant de repartir. signal ou broadcast ?`,
+    r: `<b>broadcast</b> : les 19 qui dorment doivent tous repartir. C'est le conseil du sujet de 2019.`, an: "Examen TP 2019" },
+  { t: "Lire un moniteur",
+    code: `void A(int v) {                    int B() {
+    lock(m);                           lock(m);
+    while (nb == 20)                   while (nb == 0)
+        wait(cplein);                      wait(cvide);
+    tab[nb++] = v;                     int v = tab[--nb];
+    signal(cvide);                     signal(cplein);
+    unlock(m);                         unlock(m);
+}                                      return v;
+                                   }`,
+    c: `A dépose, B retire. Regarde bien les indices.`,
+    q: `Dans quel ordre les valeurs ressortent-elles ?`,
+    r: `<b>LIFO (pile)</b> : on dépose en <code>tab[nb++]</code> et on retire en <code>tab[--nb]</code>. Et un seul thread à la fois touche le tableau (mutex). Valait 2 points.`, an: "QCM 2020" },
+  { t: "Lecteurs-rédacteurs (TP4)",
+    c: `Une donnée partagée : <b>plusieurs lecteurs en même temps</b>, ou <b>un rédacteur seul</b>.<br>Le piège : la <b>famine du rédacteur</b> si les lecteurs se relaient (pthread_rwlock : 0 écriture en 20 s dans le TP).<br>La solution : <b>priorité aux rédacteurs</b>. Un lecteur attend dès qu'un rédacteur écrit <b>ou attend</b>.`,
+    q: `Un cache que 50 threads lisent et qu'un thread met à jour : lecteurs-rédacteurs ou producteurs-consommateurs ?`,
+    r: `<b>Lecteurs-rédacteurs</b> : lire ne retire rien, la donnée reste.` },
+  { t: "Le piège de la condition commune",
+    c: `Une seule condition pour deux sortes de threads, avec <code>signal</code> : on peut réveiller le <b>mauvais</b> thread, qui se rendort. Résultat : tout le monde dort.`,
+    q: `Deux façons de corriger ?`,
+    r: `Utiliser <b>broadcast</b>, ou <b>une condition par sorte de thread</b> (cplein et cvide).` }
+ ],
+ retiens: [
+  "lock … while (!ok) wait … signal ou broadcast … unlock.",
+  "wait relâche le mutex et le reprend au réveil.",
+  "while, car le réveillé ne passe pas tout de suite (≠ Hoare).",
+  "broadcast pour une barrière ; une condition n'a pas de mémoire."] },
+
+{ titre: "Atomiques et futex (cours du 18/11)", duree: 8, ecrans: [
+  { t: "Plusieurs copies de la même donnée",
+    c: `Une variable existe en plusieurs copies : registres, caches de chaque cœur, RAM. Un cœur calcule dans ses registres (load → calcul → store). Sans synchronisation, un cœur ne voit pas forcément ce que l'autre vient d'écrire.`,
+    q: `Dekker avec <code>bool</code> au lieu d'<code>atomic_bool</code> : que se passe-t-il ?`,
+    r: `Il ne marche plus : une écriture peut rester dans un tampon du cœur, et l'autre ne la voit pas à temps (TP3).` },
+  { t: "Compare-and-exchange (CAS)",
+    code: `// une seule instruction, atomique
+bool CAS(atomic_int *v, int *old, int new) {
+    if (*v == *old) { *v = new; return true; }
+    return false;
+}`,
+    c: `Le CAS fait « tester et écrire » d'un seul coup : il écrit seulement si personne n'a changé la valeur entre-temps.`,
+    q: `Écris un incrément atomique avec CAS.`,
+    r: `<code>while (1) { int old = *v; if (CAS(v, &old, old + 1)) return; }</code><br>Si un autre cœur a écrit entre la lecture et le CAS, on recommence.`, an: "Conception SE 2013-2014" },
+  { t: "Le futex : dormir seulement si besoin",
+    c: `<b>Fast path</b> : la ressource est libre → 1 opération atomique, ≈ 10 cycles, <b>pas d'appel système</b>.<br><b>Slow path</b> : il faut attendre → on demande à l'OS de dormir avec <code>futex_wait</code>, ≈ 10 000 cycles.<br><code>futex_wait(&x, v)</code> dort <b>seulement si x vaut encore v</b> (le noyau revérifie). <code>futex_wake(&x, n)</code> réveille n threads.`,
+    q: `Pourquoi le noyau revérifie-t-il la valeur dans futex_wait ?`,
+    r: `Pour ne pas perdre de réveil : si un post ou un unlock est arrivé entre le test et l'appel, on ne s'endort pas pour rien.` },
+  { t: "Un sémaphore fait avec un futex (tableau du 18/11)",
+    code: `sem_wait: while (1) {
+    if (atomic_decrement(nbjeton)) return;    // fast path
+    increment(nbthreadbloque);
+    futex_wait(&nbjeton, 0);                   // slow path
+    decrement(nbthreadbloque);
+}
+sem_post: increment(nbjeton);
+          if (nbthreadbloque) futex_wake(&nbjeton, 1);`,
+    c: `Réveillé ne veut pas dire servi : le thread refait un tour de boucle.`,
+    q: `Pourquoi compter les threads bloqués ?`,
+    r: `Pour n'appeler <code>futex_wake</code> (un appel système, cher) <b>que si quelqu'un dort</b>.`, an: "Conception SE 2013-2014" }
+ ],
+ retiens: [
+  "CAS = tester et écrire en une instruction ; un incrément = une boucle de CAS.",
+  "futex : fast path ≈ 10 cycles sans OS, slow path ≈ 10 000 cycles.",
+  "futex_wait revérifie la valeur → pas de réveil perdu."] },
+
+{ titre: "Sémaphores et producteurs-consommateurs", duree: 12, ecrans: [
+  { t: "Le sémaphore",
+    code: `sem_t s;  sem_init(&s, 0, N);    // 0 = entre threads, N jetons
+sem_wait(&s);   /* ... */   sem_post(&s);`,
+    c: `Une <b>boîte à jetons</b>. <b>P</b> (sem_wait) prend un jeton, ou dort s'il n'y en a pas. <b>V</b> (sem_post) rend un jeton et réveille un dormeur.<br>Contrairement à une condition, le sémaphore <b>a de la mémoire</b> : un V fait avant le P n'est pas perdu.`,
+    q: `Faut-il un while autour de sem_wait, comme pour cnd_wait ?`,
+    r: `Non, le sémaphore compte les jetons (sauf pour gérer l'erreur EINTR).` },
+  { t: "Mutex ou sémaphore à 1",
+    c: `Avec un sémaphore à 1, « P ; section critique ; V » marche comme un mutex.<br>Mais le <b>mutex a un propriétaire</b> : seul le thread qui l'a pris le rend. N'importe quel thread peut faire V sur un sémaphore, qui sert donc aussi à <b>signaler</b>.`,
+    q: `On peut émuler le mutex avec un sémaphore : « dans les cas simples » ou « toujours » ?`,
+    r: `<b>Dans les cas simples</b>. Pas toujours, car le sémaphore n'a pas de propriétaire.`, an: "QCM mai 2014" },
+  { t: "Producteurs-consommateurs",
+    code: `vides = N    pleines = 0    mutex = 1
+déposer(m) :                   retirer() :
+    P(vides);                      P(pleines);
+    P(mutex);                      P(mutex);
+    t[ie] = m;                     m = t[il];
+    ie = (ie + 1) % N;             il = (il + 1) % N;
+    V(mutex);                      V(mutex);
+    V(pleines);                    V(vides);`,
+    c: `Une file de N cases. Les producteurs déposent, les consommateurs retirent, dans l'ordre. Un producteur attend si c'est <b>plein</b>, un consommateur si c'est <b>vide</b>.<br>Image : une boîte aux lettres à N cases.`,
+    q: `Pourquoi P(vides) <b>avant</b> P(mutex) ?`,
+    r: `Sinon le producteur s'endort sur « plein » <b>en tenant le mutex</b> : aucun consommateur ne peut retirer, c'est l'interblocage.` },
+  { t: "Lire des sémaphores",
+    code: `// acces = 1, req = 0, ack = 0
+client :                       serveur :
+    P(acces);                      while (1) {
+    print 0;                           P(req);
+    V(req);                            print 3;
+    print 1;                           V(ack);
+    P(ack);                        }
+    print 2;
+    V(acces);`,
+    c: `Deux clients appellent la fonction client en même temps ; un thread fait le serveur.`,
+    q: `Qu'est-ce qui peut s'afficher ?`,
+    r: `<b>0132 ou 0312</b>, deux fois. <code>acces</code> fait passer les clients un par un. 0 sort d'abord. Ensuite 1 et 3 sortent dans n'importe quel ordre. 2 attend le V(ack), donc il vient après 3. Valait 2 points.`, an: "QCM 2020" },
+  { t: "Le TP Channel (TP5)",
+    c: `<b>Version moniteur</b> : 1 mutex + 1 condition + <code>broadcast</code>.<br><b>Version sémaphores</b> : 2 mutex (lecture, écriture) + 2 sémaphores (cases libres = N, cases occupées = 0). La lecture et l'écriture se font <b>en parallèle</b>, donc c'est ≈ 2 fois plus rapide (33,6 s → 16,2 s).`,
+    q: `Pourquoi la version moniteur utilise-t-elle broadcast et pas signal ?`,
+    r: `Une seule condition sert aux producteurs et aux consommateurs : signal pourrait réveiller le mauvais type, et tout le monde dormirait.` },
+  { t: "Lecteurs-rédacteurs ou producteurs-consommateurs",
+    c: `<b>Lecteurs-rédacteurs</b> : on <b>partage une donnée</b>, lire ne la retire pas. On attend selon <b>qui est dedans</b>.<br><b>Producteurs-consommateurs</b> : on <b>se passe des messages</b>, chacun est retiré une fois. On attend selon <b>le nombre de cases pleines</b>.`,
+    q: `Le tube de <code>ls | wc</code>, c'est lequel ?`,
+    r: `<b>Producteurs-consommateurs</b> : ls produit, wc consomme. read bloque si le tube est vide, write bloque s'il est plein.` }
+ ],
+ retiens: [
+  "Sémaphore = jetons : P prend, V rend. Il garde la mémoire des V.",
+  "Le mutex a un propriétaire, le sémaphore non.",
+  "Producteurs-consommateurs : vides = N, pleines = 0, et P(vides) avant P(mutex)."] },
+
+{ titre: "La mémoire d'un processus", duree: 10, ecrans: [
+  { t: "Où sont les données ?",
+    c: `<b>Globales</b> : vivent pendant tout le programme. <b>Pile</b> : paramètres et variables locales, libérés au retour de la fonction. <b>Tas</b> : malloc/free, quand la taille n'est connue qu'à l'exécution.<br>Le code et les constantes sont en <b>lecture seule</b>.`,
+    q: `Deux threads peuvent-ils communiquer par une zone en lecture seule ?`,
+    r: `Non, on ne peut pas y écrire. Par la pile d'un autre thread, par le tas ou par un mmap partagé : oui.`, an: "QCM 2020" },
+  { t: "malloc et free",
+    c: `<code>p = malloc(100)</code> : la libc place un <b>en-tête « taille » juste avant p</b>. C'est ainsi que <code>free(p)</code> sait combien libérer. Les zones libres forment une liste chaînée, et on fusionne les voisines.<br>Les gros blocs (≥ 128 Kio) passent directement par <code>mmap</code> et sont rendus à l'OS au free.`,
+    q: `Un gros malloc : la RAM est-elle prise tout de suite ?`,
+    r: `Non. Seules des <b>adresses</b> sont réservées. La RAM arrive <b>page par page, au premier accès</b>, par un défaut de page.`, an: "QCM 2020" },
+  { t: "Le buddy (l'allocateur de Linux)",
+    c: `Les tailles sont des puissances de 2. Un bloc de 2ᵏ se coupe en deux <b>compagnons</b> de 2ᵏ⁻¹.<br><b>Compagnon = adresse XOR taille.</b> À la libération, on fusionne avec son compagnon <b>s'il est libre</b>, puis on recommence au niveau du dessus.`,
+    q: `Compagnon du bloc (adresse 384, taille 128) ? Et du bloc (512, 256) ?`,
+    r: `384 XOR 128 = <b>256</b>. 512 XOR 256 = <b>768</b>.` },
+  { t: "Libérer : quatre stratégies",
+    c: `<b>C</b> : à la main (free), vérifié par valgrind ou ASAN.<br><b>ARC</b> (Objective-C) : un compteur de références dans l'objet.<br><b>GC</b> (Java, Go) : on part des racines (globales, locales) et on libère ce qui n'est pas atteint (marquage tricolore).<br><b>RAII</b> (C++) : le destructeur libère. <b>Rust</b> : un seul propriétaire, plus des emprunts.`,
+    q: `Pourquoi le GC fait-il « stop the world » ?`,
+    r: `Le graphe des objets ne doit pas changer pendant qu'on le marque.` },
+  { t: "Une fuite survit-elle ?",
+    c: `Chaque processus a son espace virtuel. À la fin du processus, l'OS récupère <b>tout</b>.`,
+    q: `Un programme oublie de libérer 1 Go puis se termine. La mémoire est-elle perdue ?`,
+    r: `Non, l'OS récupère tout l'espace virtuel. Une fuite ne gêne que pendant que le programme tourne.` }
+ ],
+ retiens: [
+  "Globales, pile, tas ; code en lecture seule.",
+  "malloc met un en-tête « taille » avant p ; la RAM arrive au 1er accès.",
+  "Buddy : compagnon = adresse XOR taille, fusion seulement s'il est libre.",
+  "Libérer : à la main, ARC, GC, RAII, Rust."] },
+
+{ titre: "Pagination I : virtuel → physique", duree: 15, ecrans: [
+  { t: "Le vocabulaire",
+    c: `L'espace virtuel est découpé en <b>pages</b>, la RAM en <b>cases</b>, de même taille (souvent 4 Kio).<br>La <b>table des pages</b> (en RAM, <b>une par processus</b>) dit : page n° → case n°.<br>La <b>MMU</b> (matériel, dans le processeur) traduit chaque accès. La <b>TLB</b> est son cache des traductions récentes.`,
+    q: `La table des pages est-elle en RAM ou dans le processeur ? Qui la lit ?`,
+    r: `<b>En RAM</b>, et c'est la <b>MMU</b> qui la lit. La MMU et la TLB sont du matériel.`, an: "QCM 2020 + 2014" },
+  { t: "Découper une adresse",
+    c: `Adresse virtuelle = <b>n° de page</b> | <b>déplacement</b>.<br>Pages de 4 Kio = 2¹² → <b>12 bits</b> de déplacement.<br><b>Adresse physique = case × taille de page + déplacement.</b>`,
+    q: `Pages de 4 Kio, adresse 0x12345. N° de page et déplacement ? Si la page est dans la case 0x7, quelle adresse physique ?`,
+    r: `Déplacement = les 12 bits du bas = <b>0x345</b>. Page = <b>0x12</b>. Adresse physique = 0x7000 + 0x345 = <b>0x7345</b>.` },
+  { t: "Pourquoi plusieurs niveaux",
+    c: `x86-64 : 48 bits traduits, pages de 4 Kio → 2³⁶ pages. Une table « à plat » ferait 2³⁶ × 8 o = <b>512 Gio par processus</b> !<br>Or l'espace virtuel est presque vide. Solution : un <b>arbre</b> de tables, où l'on ne crée que les sous-tables des zones utilisées.`,
+    q: `Combien de tables faut-il au minimum pour une seule page utilisée en x86-64 ?`,
+    r: `<b>4</b>, une par niveau (4 × 4 Kio).` },
+  { t: "La formule des niveaux",
+    code: `d = log2(taille de page)                 bits de déplacement
+E = taille d'une table / taille d'une entrée,   b = log2(E)
+n = ⌈(V − d) / b⌉                         niveaux, arrondi au-dessus
+x86-64 : 4 Kio / 8 o = 512 entrées → b = 9
+         (48 − 12) / 9 = 4 niveaux  →  9 | 9 | 9 | 9 | 12`,
+    c: `Retiens surtout le découpage x86-64 : <b>9 | 9 | 9 | 9 | 12</b>.`,
+    q: `ARMv8 : pages de 64 Kio, 2 niveaux de 13 bits. Une grande page prise au 1er niveau fait quelle taille ? Combien d'entrées par niveau ?`,
+    r: `64 Kio = 2¹⁶ → 16 bits. Au 1er niveau, la page couvre aussi les 13 bits du 2e niveau : 2¹⁶⁺¹³ = 2²⁹ = <b>512 Mio</b>. Et 2¹³ = <b>8192 entrées</b>.`, an: "QCM 2020" },
+  { t: "La traduction, pas à pas",
+    c: `1. La MMU regarde dans la <b>TLB</b>. Si elle trouve : case + droits → adresse physique.<br>2. Sinon, elle parcourt l'arbre en RAM : CR3 → T1 → T2 → T3 → T4 (4 lectures).<br>3. Entrée absente (P = 0) ou droit violé → <b>défaut de page</b> (exception) → l'OS prend la main.<br>4. La traduction est rangée dans la TLB ; la MMU met A = 1 (et D = 1 si c'est une écriture).`,
+    q: `Un thread change-t-il d'état quand la TLB ne trouve pas la traduction ?`,
+    r: `Non, c'est la MMU (matériel) qui parcourt la table. Il ne change d'état que sur un <b>défaut de page</b> qui demande une lecture disque : il passe alors Bloqué.`, an: "Déc. 2013" },
+  { t: "Le défaut de page, côté OS",
+    c: `Adresse invalide → <b>SIGSEGV</b>. Sinon l'OS :<ul><li>trouve une case libre, ou choisit une victime ;</li><li>charge la page (depuis le fichier, le swap, ou des zéros) ;</li><li>met l'entrée à jour (case, P = 1) ;</li><li><b>rejoue l'instruction</b>.</li></ul>Pendant la lecture disque, le thread est <b>Bloqué</b>.`,
+    q: `Au changement de processus, que faut-il vider ?`,
+    r: `La <b>TLB</b> : elle contient les traductions de l'ancien processus. Pas les caches. Entre deux threads du même processus : rien.`, an: "QCM 2020 + 2014" },
+  { t: "Le temps d'accès avec TLB",
+    code: `T = h × t_m + (1 − h) × (n + 1) × t_m        (TLB ≈ gratuite)
+t_m = 100 ns, h = 0,98, n = 4  →  98 + 0,02 × 500 = 108 ns`,
+    c: `h = taux de succès de la TLB, n = nombre de niveaux.`,
+    q: `La TLB est-elle indispensable au fonctionnement ?`,
+    r: `Non, c'est un <b>cache</b> : sans elle tout marche, mais chaque accès coûte n + 1 lectures en RAM. Elle sert la vitesse.`, an: "Conception SE" }
+ ],
+ retiens: [
+  "Page ↔ case ; une table des pages par processus, en RAM ; MMU et TLB = matériel.",
+  "Adresse physique = case × taille de page + déplacement.",
+  "Niveaux : n = ⌈(V − d) / b⌉ ; x86-64 = 9 | 9 | 9 | 9 | 12.",
+  "TLB vidée au changement de processus ; défaut de page → l'OS."] },
+
+{ titre: "Fichiers, redirections, tubes", duree: 12, ecrans: [
+  { t: "Les descripteurs",
+    c: `Toutes les E/S passent par des <b>numéros</b> : 0 = entrée, 1 = sortie, 2 = erreur. <code>open</code> renvoie le <b>plus petit numéro libre</b>.<br>Trois niveaux : la table des descripteurs (par processus) → le <b>fichier ouvert</b> (avec l'offset) → l'<b>inode</b> (sur le disque).`,
+    q: `Pour <code>ls > f</code>, que renvoie open dans le fils ?`,
+    r: `<b>3</b>, car 0, 1 et 2 sont pris. Puis <code>dup2(3, 1)</code> le met en 1.` },
+  { t: "Rediriger avec dup2",
+    code: `int fd = open("f", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+dup2(fd, 1);          // 1 pointe maintenant vers f
+close(fd);
+execvp(cmd[0], cmd);`,
+    c: `<code>dup2(old, new)</code> : new devient une copie de old. On le fait <b>dans le fils, entre fork et exec</b>. Sinon, c'est le shell lui-même qui écrirait dans f.`,
+    q: `<code>dup2(fileno(f), 2); fclose(f); printf("42\\n"); fprintf(stderr, "43\\n");</code> : où vont 42 et 43 ?`,
+    r: `<b>43 dans le fichier</b> (le 2 pointe dessus, et fclose ne ferme pas le 2). <b>42 au terminal.</b>`, an: "QCM 2020" },
+  { t: "Le tube a | b",
+    code: `int fds[2]; pipe(fds);              // AVANT les fork
+if (fork() == 0) {                 // a écrit dans le tube
+    dup2(fds[1], 1);
+    close(fds[0]); close(fds[1]);
+    execvp(a...);
+}
+if (fork() == 0) {                 // b lit dans le tube
+    dup2(fds[0], 0);
+    close(fds[0]); close(fds[1]);
+    execvp(b...);
+}
+close(fds[0]); close(fds[1]);       // le père aussi !`,
+    c: `fds[0] = lecture, fds[1] = écriture. Un tube est un producteur-consommateur entre processus (64 Kio).`,
+    q: `Pourquoi faire pipe <b>avant</b> les fork ?`,
+    r: `Pour que les deux fils héritent du <b>même</b> tube. Fait après, chacun aurait le sien, sans lien.` },
+  { t: "wc ne se termine jamais",
+    c: `Un <code>read</code> sur un tube vide ne renvoie 0 (« fin ») que quand <b>tous</b> les descripteurs d'écriture sont fermés : y compris ceux du lecteur et du père.`,
+    q: `<code>ls | wc</code> : wc ne s'arrête jamais. Pourquoi ?`,
+    r: `Un descripteur d'écriture du tube est resté ouvert (dans le père ou dans wc). wc attend encore des données.` },
+  { t: "Inode et stockage",
+    c: `L'<b>inode</b> (sur le disque) contient la taille, les droits, les dates et la <b>liste des blocs</b>. Le <b>nom</b> est dans le répertoire.<br>On lit par <b>blocs</b> (de quelques Ko à quelques Mo) pour la performance. HDD : le coût, c'est le déplacement de la tête. SSD : rapide, mais il faut effacer avant de réécrire.`,
+    q: `Un inode contient-il le nom du fichier ?`,
+    r: `Non. Il est <b>sur le disque</b> et donne la <b>liste des blocs</b>. Le nom est dans le répertoire.`, an: "QCM 2020" },
+  { t: "Père et fils, même fichier",
+    c: `Après fork, les descripteurs du fils pointent vers les <b>mêmes fichiers ouverts</b> : <b>l'offset est partagé</b>. Deux open du même fichier donnent deux offsets indépendants.`,
+    q: `Père et fils écrivent chacun 10 lignes dans un fichier ouvert avant le fork. L'un écrase-t-il l'autre ?`,
+    r: `Non : l'offset est partagé, les écritures se suivent.` }
+ ],
+ retiens: [
+  "0 / 1 / 2 ; open renvoie le plus petit numéro libre.",
+  "Descripteur → fichier ouvert (offset) → inode (liste des blocs, pas le nom).",
+  "dup2(fd, 1) dans le fils, entre fork et exec.",
+  "pipe avant fork ; fermer tous les bouts inutiles, sinon le lecteur ne voit jamais la fin."] },
+
+{ titre: "Pagination II : victimes et mmap", duree: 12, ecrans: [
+  { t: "Choisir une victime",
+    c: `RAM pleine + défaut de page → il faut chasser une page.<br><b>FIFO</b> : la plus anciennement <b>chargée</b>. <b>LRU</b> : la moins récemment <b>utilisée</b>. <b>OPT</b> : celle qui servira le plus tard (irréalisable, sert de référence).<br>La victime n'est écrite sur le disque <b>que si D = 1</b> (elle a été modifiée).`,
+    q: `Quand faut-il écrire la page victime sur le disque ?`,
+    r: `Seulement si elle a été <b>modifiée</b> (bit D = 1). Sinon, la copie sur le disque est déjà bonne.`, an: "Mai 2013" },
+  { t: "À la main : FIFO",
+    c: `3 cases, suite : <b>1 2 3 2 1 4 2 1 5 2</b>.<br>FIFO : 1, 2, 3 (3 défauts) ; 2 et 1 sont des succès ; 4 chasse 1 ; 2 succès ; 1 chasse 2 ; 5 chasse 3 ; 2 chasse 4 → <b>7 défauts</b>.`,
+    q: `Même suite en LRU : combien de défauts ?`,
+    r: `<b>5</b>. 1, 2, 3 (3 défauts) ; 2 et 1 succès ; 4 chasse <b>3</b> (le moins récemment utilisé) ; 2 et 1 succès ; 5 chasse <b>4</b> ; 2 succès.` },
+  { t: "L'horloge (seconde chance)",
+    c: `Les pages sont en cercle, avec une aiguille. La MMU met A = 1 à chaque accès.<br>Au défaut, sous l'aiguille : si <b>A = 1</b> → on met A = 0 et on avance (seconde chance). Si <b>A = 0</b> → c'est la victime.<br>Un succès ne bouge pas l'aiguille.`,
+    q: `Si toutes les pages ont A = 1, l'horloge se comporte comme quel algorithme ?`,
+    r: `Comme <b>FIFO</b> : elle fait un tour en remettant tout à 0, puis chasse la première page.` },
+  { t: "Écroulement et Belady",
+    c: `<b>Écroulement</b> (thrashing) : trop de processus pour la RAM → défauts en chaîne, processeur inactif, disque saturé. Remède : <b>suspendre des processus</b>.<br><b>Anomalie de Belady</b> : avec FIFO, plus de cases peut donner <b>plus</b> de défauts. Jamais avec LRU.`,
+    q: `Processeur à 20 %, disque à 97 %. Que faire ?`,
+    r: `Ça swappe : <b>ajouter de la RAM</b>, ou faire tourner moins de processus. Un processeur plus rapide ne sert à rien.`, an: "Déc. 2013" },
+  { t: "Temps moyen avec des défauts",
+    code: `T ≈ t_m + p × t_défaut
+t_m = 100 ns ; défaut 8 ms ou 20 ms (50/50) → 14 ms en moyenne
+T < 200 ns  ⇔  p × 14 ms < 100 ns  ⇔  p < 7 × 10⁻⁶`,
+    c: `p = taux de défauts de page par accès.`,
+    q: `Pourquoi faut-il si peu de défauts ?`,
+    r: `Un défaut (en ms) coûte environ 100 000 fois un accès à la RAM (en ns).`, an: "Déc. 2013" },
+  { t: "mmap, copy-on-write, allocation paresseuse",
+    code: `int fd = shm_open("/zone", O_CREAT | O_RDWR, 0600);
+ftruncate(fd, TAILLE);                    // sinon SIGBUS
+void *p = mmap(NULL, TAILLE, PROT_READ | PROT_WRITE,
+               MAP_SHARED, fd, 0);
+close(fd);                                // la projection reste`,
+    c: `<b>mmap</b> projette un fichier dans l'espace virtuel : on le lit comme un tableau. <b>MAP_SHARED</b> : partagé entre processus et reporté au fichier. <b>MAP_PRIVATE</b> : copie privée.<br><b>Copy-on-write</b> : fork copie les tables, pas les pages ; la 1re écriture fait un défaut et l'OS copie la page.`,
+    q: `Deux processus font mmap du même fichier. Ont-ils forcément la même adresse virtuelle ?`,
+    r: `Non : ils partagent les mêmes cases, mais à des adresses qui peuvent différer. Ils peuvent lire et écrire en même temps.`, an: "QCM 2020" }
+ ],
+ retiens: [
+  "Victime : FIFO (chargée), LRU (utilisée), horloge (bit A). Écrite seulement si D = 1.",
+  "Écroulement → suspendre des processus ou ajouter de la RAM.",
+  "T ≈ t_m + p × t_défaut.",
+  "mmap MAP_SHARED ; copy-on-write après fork ; RAM au 1er accès."] },
+
+{ titre: "Le cloud", duree: 6, ecrans: [
+  { t: "Le cloud, c'est quoi",
+    c: `Un accès <b>à la demande</b>, par le réseau, à des ressources <b>élastiques</b> et partagées, <b>payées à l'usage</b>. « L'ordinateur de quelqu'un d'autre. »<br>Il est devenu possible grâce à la standardisation, au réseau rapide, au micro-paiement et à la <b>virtualisation</b>.`,
+    q: `Quels sont les 4 modèles de déploiement ?`,
+    r: `<b>Privé, communautaire, public, hybride.</b> On oublie souvent communautaire.` },
+  { t: "IaaS, PaaS, SaaS",
+    c: `<b>IaaS</b> : on loue des machines virtuelles (EC2) ; le client gère l'OS, la base et l'appli.<br><b>PaaS</b> : la pile est installée, on déploie son appli.<br><b>SaaS</b> : l'appli est toute prête (Gmail, Office 365).<br><b>Serverless</b> (FaaS) : on donne juste une fonction.`,
+    q: `En IaaS, qui gère la base de données ? Et la virtualisation ?`,
+    r: `La base : <b>le client</b>. La virtualisation : <b>le fournisseur</b>.` },
+  { t: "Le stockage",
+    c: `<b>Local</b> : rapide, mais non persistant. <b>Bloc</b> (EBS) : un disque pour <b>une VM à la fois</b>. <b>Fichier</b> (NFS, EFS) : <b>partageable entre VM</b>, avec des verrous. <b>Objet</b> (S3) : clé → objet, sans hiérarchie ni verrou, réécrit en entier.<br>Ce qui dimensionne souvent, ce sont les <b>IOPS</b>, pas la capacité.`,
+    q: `Quel stockage partager entre plusieurs VM ?`,
+    r: `Le stockage <b>fichier</b>.` },
+  { t: "Les limites",
+    c: `Concentration chez peu d'acteurs (une panne AWS us-east-1 a touché 75 services pendant 15 h), sécurité, loi du pays d'hébergement, dépendance au fournisseur, coût élevé quand on l'utilise beaucoup. Énergie : ≈ 2 % de l'électricité mondiale.`,
+    q: `Une leçon de la panne AWS ?`,
+    r: `Déployer sur <b>plusieurs régions</b>.` }
+ ],
+ retiens: [
+  "Cloud = à la demande, élastique, payé à l'usage.",
+  "Privé, communautaire, public, hybride ; IaaS / PaaS / SaaS.",
+  "Bloc = une VM ; fichier = partageable ; objet = sans verrou."] },
+
+{ titre: "Conteneurs, Docker, Kubernetes", duree: 6, ecrans: [
+  { t: "Conteneur ou VM",
+    c: `<b>VM</b> : une machine entière avec son OS, sur un hyperviseur. Isolation forte, mais lourde. Image : une maison.<br><b>Conteneur</b> : un groupe de processus isolé qui <b>partage le noyau</b> de l'hôte. Léger (démarre en moins d'1 s), mais moins isolé. Image : un appartement.`,
+    q: `Pourquoi un conteneur est-il moins isolé qu'une VM ?`,
+    r: `Il <b>partage le noyau</b> de l'hôte.` },
+  { t: "Namespaces et cgroups",
+    c: `<b>Namespaces</b> = ce que le processus <b>voit</b> (pid, net, mnt, user…).<br><b>Cgroups</b> = ce qu'il <b>consomme</b> (CPU, mémoire…).<br>En plus, seccomp limite les appels système.`,
+    q: `Limiter un conteneur à 2 Go de RAM : namespace ou cgroup ?`,
+    r: `<b>Cgroup</b> : c'est ce qu'il consomme.` },
+  { t: "Docker et Kubernetes",
+    code: `FROM debian
+RUN apt-get update                  # à la construction de l'image
+CMD ["bash", "-c", "echo toto"]     # au démarrage du conteneur`,
+    c: `Une <b>image</b> est un instantané de système de fichiers, en couches. Un conteneur est une image qui tourne, <b>sans état</b> : pour le mettre à jour, on construit une nouvelle image et on relance.<br><b>Kubernetes</b> garde l'état voulu. Un <b>pod</b> = un groupe de conteneurs sur la même machine. Le ReplicaSet recrée les pods qui meurent ; le Service est le point d'entrée.`,
+    q: `Dans un Dockerfile, lequel s'exécute au démarrage du conteneur : RUN ou CMD ?`,
+    r: `<b>CMD</b>. RUN s'exécute à la construction de l'image.` }
+ ],
+ retiens: [
+  "Conteneur = processus isolés qui partagent le noyau ; VM = OS complet.",
+  "Namespaces = ce qu'on voit ; cgroups = ce qu'on consomme.",
+  "Pod = groupe de conteneurs sur la même machine."] },
+
+{ titre: "Systèmes distribués (cours du 18/11)", duree: 6, ecrans: [
+  { t: "Pas d'heure commune",
+    code: `événement local : H = H + 1
+envoi           : H = H + 1, et le message porte H
+réception       : H = max(H, H_msg) + 1`,
+    c: `Plusieurs machines = plusieurs horloges qui dérivent, sans référence commune. On ordonne donc par <b>causalité</b>, avec l'horloge de <b>Lamport</b>.`,
+    q: `A envoie un message avec H = 9 ; B est à 4. Que vaut H chez B à la réception ?`,
+    r: `max(9, 4) + 1 = <b>10</b>.` },
+  { t: "Ce que Lamport garantit",
+    c: `Si a → b (a a pu causer b), alors H(a) &lt; H(b).<br><b>La réciproque est fausse</b> : H(a) &lt; H(b) ne prouve pas que a a causé b.`,
+    q: `H(a) &lt; H(b). L'événement a a-t-il forcément causé b ?`,
+    r: `Pas forcément : a et b peuvent être <b>concurrents</b>. Lamport ne détecte pas la concurrence.` },
+  { t: "Les pannes",
+    c: `Avec beaucoup de machines, les pannes sont <b>la norme</b>. Panne <b>franche</b> : le nœud s'arrête. Panne <b>byzantine</b> : il répond n'importe quoi.<br>On ne distingue pas un nœud lent d'un nœud mort : un détecteur ne peut que <b>suspecter</b> (délai de garde).<br><b>RPC</b> : appeler f sur une autre machine. Il y a de la latence et des pannes partielles, et on ne sait pas toujours si f a tourné.`,
+    q: `Combien de répliques pour tolérer f pannes byzantines ?`,
+    r: `<b>3f + 1</b> (contre 2f + 1 pour une majorité avec des pannes franches).` }
+ ],
+ retiens: [
+  "Lamport : envoi H + 1, réception max + 1 ; a → b ⇒ H(a) < H(b), pas la réciproque.",
+  "Pannes franches ou byzantines ; un détecteur ne fait que suspecter.",
+  "RPC ≠ appel local : latence, pannes, incertitude."] }
+];
+
+/* ===================== MOTEUR ===================== */
+const CLE = "sec-parcours";
+const $ = id => document.getElementById(id);
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function charger() { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch { return {}; } }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch {} }
+
+// Liste à plat : les écrans de chaque chapitre, puis son écran « Retiens ».
+const ECRANS = [];
+COURS.forEach((ch, ci) => {
+  ch.ecrans.forEach((e, ei) => ECRANS.push({ ci, ei, e, cle: ci + "." + ei }));
+  ECRANS.push({ ci, ei: ch.ecrans.length, retiens: true, cle: ci + ".r" });
+});
+const etat = Object.assign({ pos: 0, max: 0, faits: [], revoir: {}, su: {} }, charger());
+let revele = false;
+
+function afficher(vue) {
+  ["sommaire", "vue-ecran", "vue-revoir"].forEach(id => $(id).classList.toggle("cache", id !== vue));
+  $("barre").classList.toggle("cache", vue !== "vue-ecran");
+  window.scrollTo(0, 0);
+}
+
+function sommaire() {
+  const ul = $("liste-chap"); ul.innerHTML = "";
+  const chCourant = ECRANS[etat.pos].ci;
+  COURS.forEach((ch, ci) => {
+    const li = document.createElement("li");
+    const fait = etat.faits.includes(ci);
+    li.className = fait ? "fait" : (ci === chCourant && etat.max > 0 ? "encours" : "");
+    li.innerHTML = `<span class="num">${fait ? "✓" : ci + 1}</span><span class="titre">${esc(ch.titre)}</span><span class="duree">${ch.duree} min</span>`;
+    li.addEventListener("click", () => aller(ECRANS.findIndex(x => x.ci === ci)));
+    ul.appendChild(li);
+    if (ci === 5) {
+      const p = document.createElement("li");
+      p.className = "pause"; p.style.cursor = "default";
+      p.textContent = "☕ Pause de 10 minutes ici : tu as fait la moitié.";
+      ul.appendChild(p);
+    }
+  });
+  $("btn-go").textContent = etat.max > 0 ? `Reprendre (étape ${ECRANS[etat.pos].ci + 1})` : "Commencer";
+  const n = Object.keys(etat.revoir).length;
+  $("btn-revoir").textContent = `À revoir (${n})`;
+  $("btn-revoir").disabled = n === 0;
+  afficher("sommaire");
+}
+
+function aller(i) {
+  etat.pos = Math.max(0, Math.min(ECRANS.length - 1, i));
+  etat.max = Math.max(etat.max, etat.pos);
+  sauver();
+  revele = false;
+  rendreEcran();
+  afficher("vue-ecran");
+}
+
+function rendreEcran() {
+  const x = ECRANS[etat.pos], ch = COURS[x.ci];
+  $("b-chap").textContent = `${x.ci + 1}. ${ch.titre}`;
+  $("b-pos").textContent = x.retiens ? "Retiens" : `${x.ei + 1} / ${ch.ecrans.length}`;
+  $("jauge").style.width = Math.round(etat.pos / (ECRANS.length - 1) * 100) + "%";
+  const z = $("ecran");
+  if (x.retiens) {
+    const dernier = x.ci === COURS.length - 1;
+    z.innerHTML = `<div class="carte retiens"><h2>À retenir : ${esc(ch.titre)}</h2><ul>${ch.retiens.map(l => `<li>${esc(l)}</li>`).join("")}</ul></div>` +
+      (dernier ? `<div class="carte"><h2>Fini, bravo !</h2><p>Tu as vu tout le cours.</p><p>Maintenant :</p><ol><li>tes questions <b>à revoir</b> (bouton dans le sommaire) ;</li><li>le <a href="annales/qcm_examen.html">QCM des annales</a> : mode « Apprendre », puis un sujet type en 1 h.</li></ol></div>` : "");
+    if (!etat.faits.includes(x.ci)) { etat.faits.push(x.ci); sauver(); }
+    $("btn-suiv").textContent = dernier ? "Sommaire" : "Étape suivante →";
+  } else {
+    const e = x.e;
+    let h = `<div class="carte ecran">`;
+    if (e.an) h += `<span class="annale">★ Tombé : ${esc(e.an)}</span>`;
+    h += `<h2>${esc(e.t)}</h2>`;
+    if (e.c) h += `<div>${e.c}</div>`;
+    if (e.code) h += `<pre><code>${esc(e.code)}</code></pre>`;
+    if (e.q) {
+      h += `<div class="atoi"><span class="lab">À toi :</span> ${e.q}`;
+      h += `<div id="zone-rep">${revele ? blocReponse(x) : `<div class="actions"><button id="btn-voir" class="secondaire">Voir la réponse</button></div>`}</div></div>`;
+    }
+    h += `</div>`;
+    z.innerHTML = h;
+    if (!revele && e.q) $("btn-voir").addEventListener("click", voir);
+    if (revele) brancherNotes(x);
+    $("btn-suiv").textContent = "Suivant →";
+  }
+  $("btn-prec").disabled = etat.pos === 0;
+}
+
+function blocReponse(x) {
+  const etatNote = etat.su[x.cle] ? `<span class="ok">✓ Su</span>` : etat.revoir[x.cle] ? `<span class="ko">✗ À revoir</span>` : "";
+  return `<div class="reponse">${x.e.r}</div><div class="note-auto"><button class="vert" id="n-su">Je savais</button><button class="rouge" id="n-ko">À revoir</button>${etatNote}</div>`;
+}
+function brancherNotes(x) {
+  $("n-su").addEventListener("click", () => { etat.su[x.cle] = true; delete etat.revoir[x.cle]; sauver(); suivant(); });
+  $("n-ko").addEventListener("click", () => { etat.revoir[x.cle] = true; delete etat.su[x.cle]; sauver(); suivant(); });
+}
+function voir() {
+  const x = ECRANS[etat.pos];
+  if (x.retiens || !x.e.q || revele) return;
+  revele = true;
+  $("zone-rep").innerHTML = blocReponse(x);
+  brancherNotes(x);
+}
+function suivant() {
+  if (etat.pos === ECRANS.length - 1) { sommaire(); return; }
+  aller(etat.pos + 1);
+}
+
+function vueRevoir() {
+  const z = $("liste-revoir"); z.innerHTML = "";
+  ECRANS.forEach((x, i) => {
+    if (!etat.revoir[x.cle]) return;
+    const d = document.createElement("div");
+    d.className = "revoir-item";
+    d.innerHTML = `<div class="muted" style="font-size:.85rem">${x.ci + 1}. ${esc(COURS[x.ci].titre)}</div><div class="q"><a href="#" data-i="${i}">${esc(x.e.t)}</a> : ${x.e.q}</div><div class="reponse">${x.e.r}</div>`;
+    z.appendChild(d);
+  });
+  z.querySelectorAll("a[data-i]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); aller(+a.dataset.i); }));
+  afficher("vue-revoir");
+}
+
+$("btn-go").addEventListener("click", () => aller(etat.pos));
+$("btn-revoir").addEventListener("click", vueRevoir);
+$("btn-retour").addEventListener("click", sommaire);
+$("btn-sommaire").addEventListener("click", sommaire);
+$("btn-prec").addEventListener("click", () => aller(etat.pos - 1));
+$("btn-suiv").addEventListener("click", suivant);
+document.addEventListener("keydown", ev => {
+  if ($("vue-ecran").classList.contains("cache") || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (ev.key === "ArrowRight") { ev.preventDefault(); suivant(); }
+  else if (ev.key === "ArrowLeft") { ev.preventDefault(); if (etat.pos > 0) aller(etat.pos - 1); }
+  else if (ev.key === " ") { ev.preventDefault(); if (!revele && ECRANS[etat.pos].e && ECRANS[etat.pos].e.q) voir(); else suivant(); }
+});
+
+sommaire();
+</script>
+</body>
+</html>

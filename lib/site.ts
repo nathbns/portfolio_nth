@@ -78,6 +78,15 @@ const tools: Tool[] = [
 
 const projects: Project[] = [
   {
+    title: "Eyetooth",
+    description:
+      "An animation engine written from scratch in Rust, and a Mac app that uses it to turn a topic, a lecture or a paper into a narrated video.",
+    href: "https://www.nathanbensoussan.me/eyetooth",
+    github: "https://github.com/nathbns/eyetooth",
+    tags: ["Rust", "GPU", "Python"],
+    featured: false,
+  },
+  {
     title: "YOCO",
     description:
       "An end-to-end machine learning pipeline that reads the FEN notation of a real chess game, from dataset creation to CNN training.",

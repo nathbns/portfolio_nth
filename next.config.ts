@@ -19,7 +19,19 @@ const nextConfig: NextConfig = {
   },
   // public/2A holds large static files (videos): never bundle them into functions.
   outputFileTracingExcludes: {
-    "*": ["public/2A/**"],
+    "*": ["public/2A/**", "public/eyetooth/**"],
+  },
+  // Eyetooth's home page: plain files made by site/scripts/export.mjs of github.com/nathbns/eyetooth-app.
+  async rewrites() {
+    return [{ source: "/eyetooth", destination: "/eyetooth/index.html" }];
+  },
+  async headers() {
+    return [
+      {
+        source: "/eyetooth/build/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+    ];
   },
   images: {
     remotePatterns: [

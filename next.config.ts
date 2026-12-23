@@ -21,6 +21,18 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "*": ["public/2A/**"],
   },
+  // hemopty.nathanbensoussan.me shows the static page kept in public/hemopty.
+  async rewrites() {
+    const has = [{ type: "host" as const, value: "hemopty.nathanbensoussan.me" }];
+    return {
+      beforeFiles: [
+        { source: "/", has, destination: "/hemopty/index.html" },
+        { source: "/:path((?!hemopty/).+)", has, destination: "/hemopty/:path" },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   images: {
     remotePatterns: [
       {

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hemopty, a fast terminal written in Blood</title>
+<meta name="description" content="A native macOS terminal written in Blood. Ghostty's settings, one command line, and measured speed.">
+<meta name="theme-color" content="#4a0816">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Geist; src: url(fonts/geist-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+@font-face { font-family: "Geist Mono"; src: url(fonts/geist-mono-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap }
+:root {
+  --ground: #070405; --text: #e9cfc9; --strong: #fff0e8; --quiet: #a98088;
+  --blood: #d92c45; --old: #4a0816; --other: #3a1b23; --w: min(1240px, 100vw - 48px);
+}
+* { box-sizing: border-box; margin: 0 }
+html { background: var(--ground); color: var(--text); scroll-behavior: smooth; color-scheme: dark }
+body { font: 400 15px/1.65 "Geist Mono", ui-monospace, Menlo, monospace; overflow-x: hidden }
+::selection { background: #5c1424; color: var(--strong) }
+a { color: inherit; text-underline-offset: 4px; text-decoration-color: var(--blood) }
+:focus-visible { outline: 2px solid var(--blood); outline-offset: 4px }
+.col { width: var(--w); margin-inline: auto }
+h1, h2 { font-family: Geist, system-ui, sans-serif; font-weight: 650; letter-spacing: -.045em; color: var(--strong); text-wrap: balance }
+h1 { font-size: clamp(34px, 5.4vw, 62px); line-height: 1.02 }
+h2 { font-size: clamp(30px, 4.2vw, 46px); line-height: 1.05 }
+h3 { font: inherit; color: var(--strong) }
+p { max-width: 66ch }
+.quiet { color: var(--quiet) }
+
+#blood { position: absolute; inset: 0 0 auto; width: 100%; height: max(100svh, 600px); z-index: -1 }
+#fall { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none }
+.hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-content: flex-end; align-items: flex-end; gap: 32px 48px; min-height: max(100svh, 600px); padding-bottom: 52px }
+.hero nav { display: grid; gap: 4px; padding-bottom: 6px }
+.hero nav a:not(:hover) { text-decoration-color: transparent }
+.name { display: none }
+.flat .name { display: block; width: 100%; margin-block: 5vh auto; font: 800 17vw/1 Geist, sans-serif; letter-spacing: -.07em; color: var(--strong) }
+.lead { margin-block: 18px 26px; font-size: 17px }
+.get { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: baseline }
+code { font: inherit; color: var(--strong) }
+.get code::before, pre b::before { content: "$ "; color: var(--blood); font-weight: 400 }
+button { font: inherit; color: var(--quiet); background: none; border: 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--blood); text-underline-offset: 4px }
+button:hover { color: var(--strong) }
+.shot { display: block; width: 100%; height: auto; margin-top: 40px; border-radius: 12px }
+
+section { padding-top: 136px }
+section > h2 + p { margin-top: 18px }
+.speed { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 52px 72px; margin-top: 56px }
+.speed h3 span { color: var(--quiet) }
+.speed dl { margin-top: 12px }
+.r { display: grid; grid-template-columns: 11ch 1fr; align-items: center; height: 27px; color: var(--quiet) }
+.r dd { display: flex; align-items: center; gap: 1.2ch; min-width: 0; padding-right: 10ch }
+.r i { display: block; position: relative; flex: none; width: calc(var(--v) * 1%); min-width: 3px; height: 13px; background: var(--other) }
+.r span { white-space: nowrap; font-variant-numeric: tabular-nums }
+.us, .us span { color: var(--strong) }
+.us i { background: #a8162b; z-index: 1 }
+.us i::before, .us i::after { content: ""; border-radius: 0 0 2px 2px; position: absolute; top: 100%; width: 4px; background: #a8162b; height: 9px; right: 8px }
+.us i::after { right: 16px; height: 5px }
+.top span::after { content: " best"; color: var(--blood) }
+
+.list { display: grid; grid-template-columns: 20ch 1fr; gap: 14px 32px; margin-top: 44px }
+.list dt { color: var(--strong) }
+.list dd { max-width: 62ch }
+pre { font: inherit; margin-top: 44px; overflow-x: auto; line-height: 1.9 }
+pre b { color: var(--strong); font-weight: 400 }
+footer { padding-block: 136px 64px; color: var(--quiet) }
+@media (max-width: 640px) {
+  body { font-size: 14px }
+  .hero nav { grid-auto-flow: column; gap: 22px }
+  section { padding-top: 96px }
+  .list { grid-template-columns: 1fr; gap: 2px }
+  .list dd { margin-bottom: 16px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .us i::before { animation: run 5s ease-in infinite }
+  .us i::after { animation: run 7s 1s ease-in infinite }
+  @keyframes run { 0% { height: 2px } 70%, 100% { height: 11px } }
+}
+</style>
+</head>
+<body>
+<canvas id="blood" aria-hidden="true"></canvas>
+<canvas id="fall" aria-hidden="true"></canvas>
+<main id="top">
+<div class="hero col">
+  <div class="name" aria-hidden="true">HEMOPTY</div>
+  <div>
+    <h1>A fast terminal, written in Blood.</h1>
+    <p class="lead">Native on macOS. It takes Ghostty's settings and themes, and you drive all of it from the command line.</p>
+    <div class="get"><code>blood run pack.main -- install</code><button type="button" data-copy="blood run pack.main -- install">Copy</button></div>
+  </div>
+  <nav aria-label="This page"><a href="#speed">Speed</a><a href="#features">Features</a><a href="#install">Install</a></nav>
+</div>
+<div class="col">
+  <img class="shot" src="hemopty.png" width="2280" height="1320" alt="Hemopty with a tab bar and two shells side by side in its Blood theme">
+</div>
+
+<section class="col" id="speed">
+  <h2>Best in 6 of 10 measures</h2>
+  <p>The same program runs inside each terminal, times its answers and pours text into it. We print the ones we lose too.</p>
+  <div class="speed">
+    <div><h3>Plain text <span>MB/s, more is better</span></h3><dl>
+      <div class="r us"><dt>Hemopty</dt><dd><i style="--v:100"></i><span>328</span></dd></div>
+      <div class="r"><dt>Ghostty</dt><dd><i style="--v:99"></i><span>326</span></dd></div>
+      <div class="r"><dt>kitty</dt><dd><i style="--v:38"></i><span>125</span></dd></div>
+      <div class="r"><dt>Alacritty</dt><dd><i style="--v:39"></i><span>130</span></dd></div>
+      <div class="r"><dt>WezTerm</dt><dd><i style="--v:13"></i><span>43</span></dd></div>
+    </dl></div>
+    <div><h3>Very short lines <span>MB/s, more is better</span></h3><dl>
+      <div class="r us top"><dt>Hemopty</dt><dd><i style="--v:100"></i><span>295</span></dd></div>
+      <div class="r"><dt>Ghostty</dt><dd><i style="--v:40"></i><span>119</span></dd></div>
+      <div class="r"><dt>kitty</dt><dd><i style="--v:4"></i><span>13</span></dd></div>
+      <div class="r"><dt>Alacritty</dt><dd><i style="--v:39"></i><span>117</span></dd></div>
+      <div class="r"><dt>WezTerm</dt><dd><i style="--v:7"></i><span>23</span></dd></div>
+    </dl></div>
+    <div><h3>24-bit colour <span>MB/s, more is better</span></h3><dl>
+      <div class="r us top"><dt>Hemopty</dt><dd><i style="--v:100"></i><span>389</span></dd></div>
+      <div class="r"><dt>Ghostty</dt><dd><i style="--v:55"></i><span>215</span></dd></div>
+      <div class="r"><dt>kitty</dt><dd><i style="--v:29"></i><span>113</span></dd></div>
+      <div class="r"><dt>Alacritty</dt><dd><i style="--v:42"></i><span>167</span></dd></div>
+      <div class="r"><dt>WezTerm</dt><dd><i style="--v:15"></i><span>59</span></dd></div>
+    </dl></div>
+    <div><h3>Unicode and emoji <span>MB/s, more is better</span></h3><dl>
+      <div class="r us"><dt>Hemopty</dt><dd><i style="--v:90"></i><span>274</span></dd></div>
+      <div class="r top"><dt>Ghostty</dt><dd><i style="--v:100"></i><span>302</span></dd></div>
+      <div class="r"><dt>kitty</dt><dd><i style="--v:41"></i><span>125</span></dd></div>
+      <div class="r"><dt>Alacritty</dt><dd><i style="--v:52"></i><span>160</span></dd></div>
+      <div class="r"><dt>WezTerm</dt><dd><i style="--v:8"></i><span>26</span></dd></div>
+    </dl></div>
+    <div><h3>Cursor jumps <span>MB/s, more is better</span></h3><dl>
+      <div class="r us top"><dt>Hemopty</dt><dd><i style="--v:100"></i><span>330</span></dd></div>
+      <div class="r"><dt>Ghostty</dt><dd><i style="--v:73"></i><span>243</span></dd></div>
+      <div class="r"><dt>kitty</dt><dd><i style="--v:38"></i><span>128</span></dd></div>
+      <div class="r"><dt>Alacritty</dt><dd><i style="--v:49"></i><span>163</span></dd></div>
+      <div class="r"><dt>WezTerm</dt><dd><i style="--v:26"></i><span>89</span></dd></div>
+    </dl></div>
+    <div><h3>Partial scrolling <span>MB/s, more is better</span></h3><dl>
+      <div class="r us top"><dt>Hemopty</dt><dd><i style="--v:100"></i><span>399</span></dd></div>
+      <div class="r"><dt>Ghostty</dt><dd><i style="--v:31"></i><span>127</span></dd></div>
+      <div class="r"><dt>kitty</dt><dd><i style="--v:27"></i><span>109</span></dd></div>
+      <div class="r"><dt>Alacritty</dt><dd><i style="--v:24"></i><span>97</span></dd></div>
+      <div class="r"><dt>WezTerm</dt><dd><i style="--v:11"></i><span>45</span></dd></div>
+    </dl></div>
+    <div><h3>Opening a window <span>ms, less is better</span></h3><dl>
+      <div class="r us top"><dt>Hemopty</dt><dd><i style="--v:46"></i><span>179</span></dd></div>
+      <div class="r"><dt>Ghostty</dt><dd><i style="--v:53"></i><span>205</span></dd></div>
+      <div class="r"><dt>kitty</dt><dd><i style="--v:100"></i><span>382</span></dd></div>
+      <div class="r"><dt>Alacritty</dt><dd><i style="--v:62"></i><span>239</span></dd></div>
+      <div class="r"><dt>WezTerm</dt><dd><i style="--v:53"></i><span>203</span></dd></div>
+    </dl></div>
+    <div><h3>Memory at rest <span>MB, less is better</span></h3><dl>
+      <div class="r us top"><dt>Hemopty</dt><dd><i style="--v:32"></i><span>72</span></dd></div>
+      <div class="r"><dt>Ghostty</dt><dd><i style="--v:96"></i><span>216</span></dd></div>
+      <div class="r"><dt>kitty</dt><dd><i style="--v:100"></i><span>224</span></dd></div>
+      <div class="r"><dt>Alacritty</dt><dd><i style="--v:40"></i><span>91</span></dd></div>
+      <div class="r"><dt>WezTerm</dt><dd><i style="--v:48"></i><span>108</span></dd></div>
+    </dl></div>
+    <div><h3>Memory after all this <span>MB, less is better</span></h3><dl>
+      <div class="r us"><dt>Hemopty</dt><dd><i style="--v:69"></i><span>257</span></dd></div>
+      <div class="r"><dt>Ghostty</dt><dd><i style="--v:71"></i><span>263</span></dd></div>
+      <div class="r top"><dt>kitty</dt><dd><i style="--v:66"></i><span>246</span></dd></div>
+      <div class="r"><dt>Alacritty</dt><dd><i style="--v:88"></i><span>327</span></dd></div>
+      <div class="r"><dt>WezTerm</dt><dd><i style="--v:100"></i><span>370</span></dd></div>
+    </dl></div>
+    <div><h3>Answering a question <span>µs, less is better</span></h3><dl>
+      <div class="r us"><dt>Hemopty</dt><dd><i style="--v:4"></i><span>184</span></dd></div>
+      <div class="r top"><dt>Ghostty</dt><dd><i style="--v:2"></i><span>96</span></dd></div>
+      <div class="r"><dt>kitty</dt><dd><i style="--v:3"></i><span>122</span></dd></div>
+      <div class="r"><dt>Alacritty</dt><dd><i style="--v:3"></i><span>131</span></dd></div>
+      <div class="r"><dt>WezTerm</dt><dd><i style="--v:100"></i><span>3866</span></dd></div>
+    </dl></div>
+  </div>
+  <p class="quiet" style="margin-top:56px">Measured on an Apple M4 Pro with macOS 26, default settings, 181x53 cells, the best of two alternating rounds. A lead under 2% counts as a tie. Hemopty 0.1.0, Ghostty 1.4.0, kitty 0.51.1, Alacritty 0.17.0, WezTerm 20240203-110809-5046fc22.</p>
+  <p style="margin-top:14px">Don't take our word for it: <code>hemopty +bench</code> runs it on your Mac.</p>
+</section>
+
+<section class="col" id="features">
+  <h2>What's in it</h2>
+  <dl class="list">
+    <dt>Tabs and splits</dt><dd>With zoom, undo when you close one by mistake, and a session that can come back after a restart.</dd>
+    <dt>Ghostty's settings</dt><dd>Same names for the keys, same theme files. Save the file and every window changes at once.</dd>
+    <dt>A menu in the shell</dt><dd>Type <code>hemopty</code>: walk through the themes and the whole screen wears each one.</dd>
+    <dt>A line inside</dt><dd>Cmd+Shift+P opens a <code>:</code> line, like Vim's, for every action and every setting.</dd>
+    <dt>Shell integration</dt><dd>Jump from prompt to prompt, and get told when a long command ends.</dd>
+    <dt>A quick terminal</dt><dd>One key brings it down over whatever you are doing.</dd>
+    <dt>Pictures and links</dt><dd>Kitty's image protocol, links you can click, emoji in colour.</dd>
+  </dl>
+  <pre><b>hemopty +set theme Bone</b>
+<b>hemopty +explain cursor-style</b>
+<b>hemopty +list-keybinds</b>
+<b>hemopty --font-size=15 -e htop</b></pre>
+</section>
+
+<section class="col" id="install">
+  <h2>Build it, keep it</h2>
+  <p>You need macOS 15 and the <a href="https://blood-lang.org/">Blood</a> compiler. From a copy of the source, this makes the app, puts it in Applications and links <code>hemopty</code> into your path.</p>
+  <pre><b>blood run pack.main -- install</b></pre>
+  <p class="quiet" style="margin-top:28px">Not there yet: custom shaders, background images, key tables, and a signed download.</p>
+</section>
+</main>
+<footer class="col"><span>Hemopty is written in Blood, down to the program that built this page.</span></footer>
+<script src="fall.js"></script>
+<script src="hero.js"></script>
+<script>
+for (const b of document.querySelectorAll("[data-copy]")) b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied" } catch { b.textContent = "Select it and copy" }
+  setTimeout(() => b.textContent = "Copy", 1600)
+}
+</script>
+</body>
+</html>

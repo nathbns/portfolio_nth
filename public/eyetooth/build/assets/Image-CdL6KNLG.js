@@ -1,0 +1,1 @@
+import{J as e}from"./install-DHgtSgkf.js";var t=e(),n=[384,640,828,1200];function r({src:e,sizes:r,...i}){let a=/^(\/eyetooth\/demo\/.+)\.jpg$/.exec(e)?.[1],o=a&&n.map(e=>`${a}-${e}.webp ${e}w`).join(`, `);return(0,t.jsx)(`img`,{loading:`lazy`,decoding:`async`,...i,sizes:r,srcSet:o||void 0,src:e})}export{r as t};

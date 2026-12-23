@@ -223,8 +223,8 @@ function size() {
   const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true })
   // All of it shows: under the top of the page, above the words, with room for what hangs from it.
   const width = 7.33, words = document.querySelector(".hero h1").getBoundingClientRect().top + scrollY
-  const over = Math.max(64, words * .15), room = words - over
-  const unit = Math.min(wide * (wide < 700 ? .9 : .7) / width, room / 2.1), h = Math.max(1.4, Math.min(2.7, room / unit - .7))
+  const slim = wide <= 640, over = slim ? 44 : Math.max(64, words * .15), room = words - over
+  const unit = Math.min(wide * (wide < 700 ? .9 : .7) / width, room / 2.1), h = Math.max(1.4, Math.min(slim ? 3.6 : 2.7, room / unit - .7))
   const above = over + Math.max(0, room - (h + .7) * unit) * .35
   const scale = 1800 / (width + 2 * PAD), w = 1800, rows = Math.ceil((h + 2 * PAD) * scale)
   pen.canvas.width = w; pen.canvas.height = rows

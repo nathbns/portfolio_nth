@@ -70,6 +70,9 @@ pre b { color: var(--strong); font-weight: 400 }
 footer { padding-block: 136px 64px; color: var(--quiet) }
 @media (max-width: 640px) {
   body { font-size: 14px }
+  /* As tall as the name (hero.js), then the words at once. */
+  .hero { min-height: 0; padding-top: calc(53vw + 72px) }
+  .flat .hero { padding-top: 0 }
   .hero nav { grid-auto-flow: column; gap: 22px }
   section { padding-top: 96px }
   .list { grid-template-columns: 1fr; gap: 2px }

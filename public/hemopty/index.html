@@ -70,6 +70,7 @@ pre b { color: var(--strong); font-weight: 400 }
 footer { padding-block: 136px 64px; color: var(--quiet) }
 @media (max-width: 640px) {
   body { font-size: 14px }
+  .get code { font-size: min(13px, 2.9vw); white-space: normal }
   /* As tall as the name (hero.js), then the words at once. */
   .hero { min-height: 0; padding-top: calc(53vw + 72px) }
   .flat .hero { padding-top: 0 }
@@ -94,7 +95,7 @@ footer { padding-block: 136px 64px; color: var(--quiet) }
   <div>
     <h1>A fast terminal, written in <span class="wet">Blood.</span></h1>
     <p class="lead">Native on macOS, and you drive all of it from the command line.</p>
-    <div class="get"><code>blood run pack.main -- install</code><button type="button" data-copy="blood run pack.main -- install">Copy</button></div>
+    <div class="get"><code>curl -fsSL https://hemopty.nathanbensoussan.me/install | sh</code><button type="button" data-copy="curl -fsSL https://hemopty.nathanbensoussan.me/install | sh">Copy</button></div>
   </div>
   <nav aria-label="This page"><a href="#speed">Speed</a><a href="#features">Features</a><a href="#install">Install</a></nav>
 </div>
@@ -199,10 +200,10 @@ footer { padding-block: 136px 64px; color: var(--quiet) }
 </section>
 
 <section class="col" id="install">
-  <h2>Build it, keep it</h2>
-  <p>You need macOS 15 and the <a href="https://blood-lang.org/">Blood</a> compiler. From a copy of the source, this makes the app, puts it in Applications and links <code>hemopty</code> into your path.</p>
-  <pre><b>blood run pack.main -- install</b></pre>
-  <p class="quiet" style="margin-top:28px">Not there yet: custom shaders, background images, key tables, and a signed download.</p>
+  <h2>One line, no password</h2>
+  <p>You need macOS 15 and a Mac with Apple silicon. This puts the app in Applications and links the command <code>hemopty</code>. Run it again to update. You can <a href="install">read the script</a> first.</p>
+  <pre class="get"><code>curl -fsSL https://hemopty.nathanbensoussan.me/install | sh</code><button type="button" data-copy="curl -fsSL https://hemopty.nathanbensoussan.me/install | sh">Copy</button></pre>
+  <p class="quiet" style="margin-top:28px">Not there yet: custom shaders, background images, key tables, and an app signed with Apple.</p>
 </section>
 </main>
 <footer class="col"><span>Hemopty is written in Blood, down to the program that built this page.</span></footer>

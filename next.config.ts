@@ -33,6 +33,13 @@ const nextConfig: NextConfig = {
       fallback: [],
     };
   },
+  // The install script opens as text in a browser, so that it can be read before it is run.
+  async headers() {
+    return ["/install", "/hemopty/install"].map((source) => ({
+      source,
+      headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],
+    }));
+  },
   images: {
     remotePatterns: [
       {

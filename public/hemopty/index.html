@@ -67,7 +67,8 @@ section > h2 + p { margin-top: 18px }
 .list dd { max-width: 62ch }
 pre { font: inherit; margin-top: 44px; overflow-x: auto; line-height: 1.9 }
 pre b { color: var(--strong); font-weight: 400 }
-footer { padding-block: 136px 64px; color: var(--quiet) }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px 48px; padding-block: 136px 64px; color: var(--quiet) }
+footer img { display: block }
 @media (max-width: 640px) {
   body { font-size: 14px }
   .get code { font-size: min(13px, 2.9vw); white-space: normal }
@@ -206,7 +207,10 @@ footer { padding-block: 136px 64px; color: var(--quiet) }
   <p class="quiet" style="margin-top:28px">Not there yet: the quick terminal and pasting with the middle button on Linux, custom shaders, background images, key tables, and an app signed with Apple.</p>
 </section>
 </main>
-<footer class="col"><span>Hemopty is written in Blood, down to the program that built this page.</span></footer>
+<footer class="col"><span>Hemopty is written in Blood, down to the program that built this page.</span>
+<a href="https://findly.tools/hemopty?utm_source=hemopty&utm_medium=badge" target="_blank" rel="noopener noreferrer">
+  <img src="https://findly.tools/badges/findly-tools-badge-dark.svg" alt="Featured on Findly.tools" width="175" height="55" loading="lazy" />
+</a></footer>
 <script src="fall.js"></script>
 <script src="hero.js"></script>
 <script src="wet.js"></script>

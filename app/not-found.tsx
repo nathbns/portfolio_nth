@@ -1,19 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import Shell from "@/components/Shell";
+import Moon from "@/components/Moon";
 import Segfault from "@/components/Segfault";
+
+export const metadata: Metadata = { title: "Not found" };
 
 export default function NotFound() {
   return (
-    <Shell>
-      <h1 className="text-2xl font-medium tracking-[-0.02em] leading-none">
-        Not found
-      </h1>
+    <main className="flex min-h-svh flex-col items-center justify-center overflow-clip px-6 py-14 text-center">
+      <Moon still light={{ phase: Math.PI }} />
+      <h1 className="mt-10 text-[22px] font-medium text-bright">New moon. There is nothing here.</h1>
       <Segfault />
       <p className="mt-6">
-        <Link href="/" className="underline underline-offset-2">
+        <Link href="/" className="link">
           Back home
         </Link>
       </p>
-    </Shell>
+    </main>
   );
 }

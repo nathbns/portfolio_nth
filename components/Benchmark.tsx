@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lit } from "@/lib/moon";
 
 // A real measurement on the visitor's own CPU: one integer loop, split across
 // 1, 2, 4… Web Workers and timed end to end. Nothing leaves the page.
@@ -44,6 +45,21 @@ function time(pool: Worker[], workers: number, n: number) {
 }
 
 const subscribe = () => () => {};
+
+const LONG = 26;
+
+/** A line of night that fills up with light: all of it is perfect scaling. */
+function Scale({ part }: { part: number }) {
+  const on = Math.round(Math.min(part, 1) * LONG);
+  let line = "";
+  for (let i = 0; i < on; i++) line += lit((i + 1) / LONG);
+  return (
+    <>
+      <span className="text-[#b4b4b4]">{line}</span>
+      <span className="text-night">{".".repeat(LONG - on)}</span>
+    </>
+  );
+}
 
 export default function Benchmark() {
   const cores = useSyncExternalStore(
@@ -99,7 +115,7 @@ export default function Benchmark() {
   const base = rows.find((row) => row.workers === 1)?.ms;
   const speedup = (ms: number) => (base ? base / ms : 0);
 
-  let summary = cores === -1 ? "Web Workers aren't available here" : "ready";
+  let summary = cores === -1 ? "Web Workers aren't available here" : cores ? `${cores} logical cores, ready` : "";
   if (state === "running") summary = "running on your CPU…";
   if (state === "done" && rows.length) {
     const last = rows[rows.length - 1];
@@ -113,21 +129,14 @@ export default function Benchmark() {
   }
 
   return (
-    <div className="rounded-lg border border-border px-4 py-3">
-      <div className="flex items-baseline justify-between gap-4 font-mono text-[12px] text-muted">
-        <span className="text-foreground">Parallel sum</span>
-        <span>{cores > 0 ? `${cores} logical cores` : ""}</span>
-      </div>
-
-      <table className="mt-3 w-full border-collapse font-mono text-[12px] tabular-nums">
-        <thead className="text-muted">
+    <div className="mt-6 font-mono text-[13px]">
+      <table className="tabular-nums">
+        <thead className="sr-only">
           <tr>
-            <th className="py-1 text-left font-normal">workers</th>
-            <th className="py-1 text-right font-normal">time</th>
-            <th className="py-1 pr-4 text-right font-normal">speedup</th>
-            <th className="w-[42%] py-1 text-left font-normal">
-              <span className="sr-only">against perfect scaling</span>
-            </th>
+            <th>workers</th>
+            <th aria-hidden="true" />
+            <th>speedup</th>
+            <th>time</th>
           </tr>
         </thead>
         <tbody>
@@ -136,41 +145,25 @@ export default function Benchmark() {
             const s = row ? speedup(row.ms) : 0;
             return (
               <tr key={p}>
-                <td className="py-1">{p}</td>
-                <td className="py-1 text-right">{row ? `${Math.round(row.ms)} ms` : "–"}</td>
-                <td className="py-1 pr-4 text-right">{row ? `${s.toFixed(1)}×` : "–"}</td>
-                <td className="py-1">
-                  <div className="relative h-1.5 rounded-full bg-border">
-                    {row && (
-                      <div
-                        className="absolute inset-y-0 left-0 rounded-full bg-accent"
-                        style={{ width: `${Math.min(s / cores, 1) * 100}%` }}
-                      />
-                    )}
-                    <div
-                      aria-hidden
-                      className="absolute -top-1 -bottom-1 w-px bg-foreground/50"
-                      style={{ left: `${Math.min((p / cores) * 100, 99.6)}%` }}
-                    />
-                  </div>
+                <td className="pr-4 text-right sm:pr-6">{p}</td>
+                <td className="pr-4 sm:pr-6" aria-hidden="true">
+                  <Scale part={s / p} />
                 </td>
+                <td className="w-[7ch] pr-4 text-right sm:pr-6">{row ? `${s.toFixed(1)}×` : ""}</td>
+                <td className="w-[7ch] text-right text-soft">{row ? `${Math.round(row.ms)} ms` : ""}</td>
               </tr>
             );
           })}
         </tbody>
       </table>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 font-mono text-[12px] text-muted">
-        <span aria-live="polite">{summary}</span>
-        <button
-          type="button"
-          onClick={run}
-          disabled={state === "running" || cores < 1}
-          className="cursor-pointer rounded border border-border px-2 py-0.5 text-foreground transition-colors hover:border-foreground/40 disabled:cursor-default disabled:opacity-50"
-        >
-          {state === "done" ? "Run again" : "Run"}
+      <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-1">
+        <button type="button" onClick={run} disabled={state === "running" || cores < 1} className="link cursor-pointer disabled:cursor-default">
+          {state === "done" ? "Run it again" : "Run it"}
         </button>
-      </div>
+        <span className="text-soft" aria-live="polite">
+          {summary}
+        </span>
+      </p>
     </div>
   );
 }

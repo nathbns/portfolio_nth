@@ -1,16 +1,8 @@
-export default function Section({
-  title,
-  children,
-  className = "",
-}: {
-  title: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
+export default function Section({ id, title, children }: { id?: string; title: string; children: React.ReactNode }) {
   return (
-    <section className={`mt-14 ${className}`}>
-      <h2 className="text-xs uppercase tracking-widest text-muted">{title}</h2>
-      <div className="mt-4">{children}</div>
+    <section id={id} className="scroll-mt-16 pb-24">
+      <h2 className="text-[22px] font-medium tracking-[-.01em] text-bright">{title}</h2>
+      <div className="mt-6">{children}</div>
     </section>
   );
 }

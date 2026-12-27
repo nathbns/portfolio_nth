@@ -1,110 +1,133 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --muted: #737373;
-  --border: #e5e5e5;
-  --accent: #ff7a3d;
-  color-scheme: light;
-}
-
-:root.dark {
-  --background: #111111;
-  --foreground: #ededed;
-  --muted: #a3a3a3;
-  --border: #2a2a2a;
-  --accent: #e8652b;
-  color-scheme: dark;
+@theme static {
+  --color-*: initial;
+  --color-ground: #050505;
+  --color-line: #1f1f1f;
+  --color-night: #484848;
+  --color-soft: #929292;
+  --color-text: #c9c9c9;
+  --color-bright: #f0f0f0;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
-  --font-sans: var(--font-stix), "Iowan Old Style", Palatino, serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-stix), "Iowan Old Style", Palatino, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-size: 17px;
-  line-height: 1.6;
+@layer base {
+  html {
+    background: var(--color-ground);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    color: var(--color-text);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  ::selection {
+    background: var(--color-text);
+    color: var(--color-ground);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-bright);
+    outline-offset: 4px;
+  }
 }
 
-::selection {
-  background: var(--foreground);
-  color: var(--background);
+@layer components {
+  .link {
+    color: var(--color-bright);
+    text-decoration: underline;
+    text-decoration-color: var(--color-night);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.3s;
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* The moon is 30em high: --size says how high on the page. */
+  .moon {
+    --size: min(74vw, 46svh, 24rem);
+    position: relative;
+    width: calc(var(--size) * 0.98);
+    font-size: calc(var(--size) / 30);
+    user-select: none;
+  }
+
+  /* The faint light around it. */
+  .moon::before {
+    content: "";
+    position: absolute;
+    inset: -45%;
+    z-index: -1;
+    background: radial-gradient(closest-side, #141414, transparent);
+    pointer-events: none;
+    transition: opacity 1.6s;
+  }
+
+  .moon pre {
+    font-family: var(--font-mono);
+    line-height: 1.2;
+    font-variant-ligatures: none;
+  }
+
+  .moon .day {
+    position: absolute;
+    inset: 0;
+    color: #b4b4b4;
+  }
+
+  /* While the moon makes itself (lib/genesis.ts), it is alone. */
+  .genesis {
+    position: absolute;
+    inset: 0 0 auto;
+    width: 100%;
+    height: 100svh;
+    pointer-events: none;
+  }
+
+  .after {
+    transition: opacity 1.4s;
+  }
+
+  [data-intro="run"] .after,
+  [data-intro="run"] .moon::before {
+    opacity: 0;
+  }
+
+  /* Should the script never come, the page still does. */
+  [data-intro="run"] .after {
+    animation: come 1s 9s forwards;
+  }
+
+  :is([data-intro="run"], [data-intro="text"]) .moon pre {
+    opacity: 0;
+    animation: come 1s 9s forwards;
+  }
+
+  @keyframes come {
+    to {
+      opacity: 1;
+    }
+  }
 }
 
-:focus-visible {
-  outline: 2px solid #a1a1a1;
-  outline-offset: 2px;
-}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 
-.prose > * + * {
-  margin-top: 1.15em;
-}
-
-.prose a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.prose ul {
-  list-style: disc;
-  padding-left: 1.25em;
-}
-
-.prose ol {
-  list-style: decimal;
-  padding-left: 1.25em;
-}
-
-.prose li + li {
-  margin-top: 0.35em;
-}
-
-.prose h2,
-.prose h3 {
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-.prose :not(pre) > code {
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-  background: color-mix(in oklab, var(--foreground) 6%, transparent);
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
-}
-
-.prose pre {
-  overflow-x: auto;
-  border-radius: 6px;
-  background: #1a1b26;
-  color: #c0caf5;
-  padding: 1rem 1.1rem;
-  font-size: 0.85em;
-  line-height: 1.6;
-}
-
-.prose pre code {
-  font-family: var(--font-mono);
-  background: transparent;
-  padding: 0;
-}
-
-.prose blockquote {
-  border-left: 1px solid var(--border);
-  padding-left: 1em;
-  color: var(--muted);
-}
-
-.prose hr {
-  border: 0;
-  border-top: 1px solid var(--border);
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

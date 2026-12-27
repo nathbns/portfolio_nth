@@ -29,6 +29,16 @@ const nextConfig: NextConfig = {
       fallback: [],
     };
   },
+  // The site is one page now: old addresses lead to the part that took their place.
+  async redirects() {
+    return [
+      { source: "/projects", destination: "/#projects", permanent: false },
+      { source: "/cv", destination: "/#studies", permanent: false },
+      { source: "/cv.pdf", destination: "/#studies", permanent: false },
+      { source: "/about", destination: "/", permanent: false },
+      { source: "/log/:path*", destination: "/", permanent: false },
+    ];
+  },
   // The install script opens as text in a browser, so that it can be read before it is run.
   async headers() {
     return ["/install", "/hemopty/install"].map((source) => ({

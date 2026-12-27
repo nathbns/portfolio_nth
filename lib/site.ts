@@ -1,122 +1,67 @@
-export type SiteLink = {
-  label: string;
-  href: string;
-};
-
-export type Tool = {
-  label: string;
-  value: string;
-};
-
-export type Project = {
-  title: string;
-  description: string;
-  href?: string;
-  github?: string;
-  tags: readonly string[];
-  featured?: boolean;
-};
-
 const email = "nathan.ben-soussan@grenoble-inp.org";
 
-const links: SiteLink[] = [
+const links = [
   { label: "GitHub", href: "https://github.com/nathbns" },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/nathan-ben-soussan-b44167254/",
-  },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/nathan-ben-soussan-b44167254/" },
   { label: "LeetCode", href: "https://leetcode.com/u/nattendcs/" },
-  { label: "Email", href: `mailto:${email}` },
 ];
 
-const school = {
-  name: "Grenoble INP – Ensimag",
-  url: "https://ensimag.grenoble-inp.fr/",
-  // Le Figaro's 2026 ranking of engineering schools in computer science.
-  ranking:
-    "https://ensimag.grenoble-inp.fr/fr/l-ecole/lensimag-meilleure-ecole-dingenieurs-informatique-2026",
-};
-
-// Months are counted from January 1st, so 4.5 is mid-May.
 const internship = {
-  year: 2027,
-  from: 4.5,
-  to: 8.5,
-  period: "mid-May to mid-September",
+  period: "mid-May to mid-September 2027",
   fields: "parallel computing, systems or machine learning",
 };
 
-// The About page reads like a manual page: a description, then one option
-// per interest, then the environment it runs in.
-const about = {
-  // Follows the opening line, which names the school with its links.
-  description: [
-    "Learns by rebuilding things until they make sense, from tokenizers to a CNN pipeline.",
-  ],
-  options: [
-    {
-      flag: "--concurrency",
-      text: "Threads sharing memory, and everything that keeps them correct: atomic operations and futexes, monitors, semaphores and channels, up to data structures that need no lock at all.",
-    },
-    {
-      flag: "--parallel",
-      text: "Spreading one problem across SIMD lanes, cores and whole machines, scheduling tasks so no core sits idle, keeping data close to the core that uses it, and measuring, because a parallel program that isn't faster isn't finished.",
-    },
-    {
-      flag: "--ml",
-      text: "Where the two meet: a model is one very large, very parallel computation. Both halves matter, how it learns and how it runs fast, down to the kernels underneath.",
-    },
-  ],
-};
-
-const tools: Tool[] = [
-  { label: "LANGUAGES", value: "C, C++, Python, Go, OCaml, Java, TypeScript, Swift" },
-  { label: "PARALLEL", value: "OpenMP, MPI, Linux, perf, Valgrind" },
-  { label: "ML", value: "PyTorch, TensorFlow" },
-  { label: "WEB", value: "Next.js, React" },
-];
+export type Project = { title: string; description: string; href: string; made: string };
 
 const projects: Project[] = [
   {
-    title: "YOCO",
-    description:
-      "An end-to-end machine learning pipeline that reads the FEN notation of a real chess game, from dataset creation to CNN training.",
-    github: "https://github.com/nathbns/lifprojet_am1_nn",
-    tags: ["Deep Learning", "CNN", "PyTorch"],
-    featured: true,
+    title: "Ichor",
+    description: "What is left of your AI plans, in the menu bar of your Mac.",
+    href: "https://ichor.ben-soussan.com",
+    made: "Blood",
   },
   {
-    title: "Tokenizers",
-    description:
-      "BPE, WordPiece and Unigram implemented from scratch, with a guide on how they differ.",
-    github: "https://github.com/nathbns/tokenizer-implementation_scratch",
-    tags: ["NLP", "Python"],
-    featured: true,
+    title: "Hemopty",
+    description: "A fast terminal for macOS and Linux, driven from the command line.",
+    href: "https://hemopty.nathanbensoussan.me",
+    made: "Blood",
   },
   {
     title: "Clické",
-    description:
-      "A macOS menu bar screenshot app with clipboard copy, a built-in editor and export presets.",
+    description: "Takes screenshots on macOS and makes them look good.",
     href: "https://www.clické.com/",
-    github: "https://github.com/nathbns/clicke",
-    tags: ["macOS", "Swift"],
-    featured: true,
+    made: "Rust, Rune",
   },
   {
-    title: "equaTrix",
-    description:
-      "A mathematical tool for solving and visualizing linear algebra problems.",
-    github: "https://github.com/nathbns/equaTrix",
-    tags: ["Linear Algebra", "C++", "Qt"],
-    featured: false,
+    title: "YOCO",
+    description: "Reads the position of a real chess game from a photo, from building the dataset to training the network.",
+    href: "https://github.com/nathbns/lifprojet_am1_nn",
+    made: "PyTorch",
+  },
+  {
+    title: "Tokenizers",
+    description: "BPE, WordPiece and Unigram from scratch, with a guide on how they differ.",
+    href: "https://github.com/nathbns/tokenizer-implementation_scratch",
+    made: "Python",
   },
   {
     title: "Gitact",
-    description: "A command-line tool for navigating GitHub from the terminal.",
-    github: "https://github.com/nathbns/gitact",
-    tags: ["Go", "CLI"],
-    featured: false,
+    description: "GitHub from the terminal.",
+    href: "https://github.com/nathbns/gitact",
+    made: "Go",
   },
+  {
+    title: "equaTrix",
+    description: "Solves linear algebra problems and draws them.",
+    href: "https://github.com/nathbns/equaTrix",
+    made: "C++",
+  },
+];
+
+const studies = [
+  { title: "Master’s in computer science", school: "Grenoble INP – Ensimag, UGA", years: "2026 – 2028" },
+  { title: "Bachelor’s in computer science", school: "Claude Bernard University Lyon 1", years: "2023 – 2026" },
+  { title: "Bachelor’s in management", school: "IAE, University Lyon 3", years: "2020 – 2023" },
 ];
 
 export const site = {
@@ -125,11 +70,8 @@ export const site = {
   email,
   description:
     "Computer science engineering student at Grenoble INP – Ensimag, interested in concurrency, parallel computing and machine learning.",
-  tagline: "Concurrency, parallel computing and machine learning",
   links,
-  school,
   internship,
-  about,
-  tools,
   projects,
+  studies,
 };

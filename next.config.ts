@@ -17,10 +17,6 @@ const nextConfig: NextConfig = {
     BUILD_SHA: commit(),
     BUILD_DATE: new Date().toISOString().slice(0, 10),
   },
-  // public/2A holds large static files (videos): never bundle them into functions.
-  outputFileTracingExcludes: {
-    "*": ["public/2A/**"],
-  },
   // hemopty.nathanbensoussan.me shows the static page kept in public/hemopty.
   async rewrites() {
     const has = [{ type: "host" as const, value: "hemopty.nathanbensoussan.me" }];
